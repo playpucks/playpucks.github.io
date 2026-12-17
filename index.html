@@ -160,8 +160,9 @@
         Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
       </p>
       <div class="cta-row">
-        <a class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join Android / iOS Beta</a>
-        <a class="btn-secondary" href="https://www.youtube.com/@devilakaps4109" rel="noopener noreferrer">Watch Clips on YouTube</a>
+        <a id="beta-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join Android / iOS Beta</a>
+        <a class="btn-secondary" href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">Watch Clips on YouTube</a>
+        <a class="btn-secondary" href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Follow on Instagram</a>
       </div>
     </section>
 
@@ -185,9 +186,22 @@
       <span>
         <a href="./privacy.html">Privacy Policy</a>
         &nbsp;&middot;&nbsp;
-        <a href="https://www.youtube.com/@devilakaps4109" rel="noopener noreferrer">YouTube</a>
+        <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
+        &nbsp;&middot;&nbsp;
+        <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
       </span>
     </footer>
   </main>
+  <script>
+    (function () {
+      var src = new URLSearchParams(window.location.search).get("src");
+      var cta = document.getElementById("beta-cta");
+      if (src && src.trim() && cta) {
+        var url = new URL(cta.href);
+        url.searchParams.set("src", src.trim());
+        cta.href = url.toString();
+      }
+    })();
+  </script>
 </body>
 </html>
