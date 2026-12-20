@@ -135,17 +135,32 @@
       padding-top: 18px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       font-size: 0.9rem;
       color: var(--muted);
     }
-    footer a {
-      color: var(--cyan);
-      text-decoration: none;
+    .footer-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
     }
-    footer a:hover {
+    footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      min-width: 24px;
+      padding: 4px 2px;
+      color: var(--cyan);
       text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    footer a:hover,
+    footer a:focus-visible {
+      text-decoration-thickness: 2px;
     }
   </style>
 </head>
@@ -183,11 +198,11 @@
 
     <footer>
       <span>&copy; 2026 Pucks</span>
-      <span>
+      <span class="footer-links">
         <a href="./privacy.html">Privacy Policy</a>
-        &nbsp;&middot;&nbsp;
+        <span aria-hidden="true">&middot;</span>
         <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        &nbsp;&middot;&nbsp;
+        <span aria-hidden="true">&middot;</span>
         <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
       </span>
     </footer>
