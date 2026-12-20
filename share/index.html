@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pucks — Shared Challenge &amp; Fighter</title>
+  <meta name="description" content="Open a shared Pucks VS1 challenge or EC1 fighter DNA directly in the Pucks app, or copy the code below." />
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1624;
+      --surface-alt: #131c2e;
+      --border: rgba(0, 229, 255, 0.24);
+      --cyan: #00e5ff;
+      --orange: #ff9500;
+      --green: #30d158;
+      --crimson: #ff3b5c;
+      --text: #f0f6ff;
+      --muted: #9eb0cc;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+    }
+    .brand span { color: var(--cyan); }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge.vs {
+      border-color: rgba(48, 209, 88, 0.45);
+      background: rgba(48, 209, 88, 0.12);
+      color: var(--green);
+    }
+    .badge.ec {
+      border-color: rgba(255, 149, 0, 0.45);
+      background: rgba(255, 149, 0, 0.12);
+      color: var(--orange);
+    }
+    .badge.err {
+      border-color: rgba(255, 59, 92, 0.5);
+      background: rgba(255, 59, 92, 0.12);
+      color: var(--crimson);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 5vw, 2.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .fighter-tile {
+      background: var(--surface-alt);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fighter-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .fighter-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+    }
+    .stat-val {
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .code-box {
+      background: #060910;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      max-height: 84px;
+      overflow-y: auto;
+      user-select: all;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #2e7dff);
+      color: #05080f;
+    }
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .btn-primary:focus-visible, .btn-secondary:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    .copy-feedback {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green);
+      min-height: 1.2em;
+    }
+    .steps {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .steps li { margin-bottom: 6px; }
+    .hidden { display: none !important; }
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top-bar">
+      <a class="brand" href="../">PUCKS <span>ARENA</span></a>
+      <span id="kind-badge" class="badge">SHARE LINK</span>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <h1 id="headline">Loading shared payload...</h1>
+      <p id="subtitle" class="lead">Decoding client-side payload from URL fragment.</p>
+
+      <div id="meta-row" class="meta-row hidden"></div>
+      <div id="stats-grid" class="stats-grid hidden"></div>
+      <div id="roster" class="roster hidden"></div>
+
+      <div id="code-section" class="hidden">
+        <div id="code-box" class="code-box" aria-label="Raw share code"></div>
+      </div>
+
+      <div class="cta-row">
+        <button id="copy-btn" type="button" class="btn-primary hidden">Copy Code</button>
+        <a id="install-ios" class="btn-secondary" href="https://tally.so/r/X5GLd4?src=share_ios" rel="noopener noreferrer">Get Pucks for iOS</a>
+        <a id="install-android" class="btn-secondary" href="https://tally.so/r/X5GLd4?src=share_android" rel="noopener noreferrer">Get Pucks for Android</a>
+      </div>
+      <div id="copy-feedback" class="copy-feedback" role="status"></div>
+    </section>
+
+    <section class="card" aria-label="How to import">
+      <strong style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); font-size: 0.9rem;">HOW TO PLAY THIS SHARE LINK</strong>
+      <ol id="how-to-steps" class="steps">
+        <li>Install Pucks on iOS or Android using the beta download links above.</li>
+        <li>If Pucks is already installed, tapping a share link opens it directly in the app.</li>
+        <li>You can also tap <strong>Copy Code</strong> and paste it into the <strong>Versus</strong> or <strong>Forge</strong> tab on iOS, Android, or macOS.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Pucks &middot; Payloads stay 100% client-side in the URL fragment.</span>
+      <span>
+        <a href="../">Home</a>
+        &nbsp;&middot;&nbsp;
+        <a href="../privacy.html">Privacy Policy</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var badge = document.getElementById("kind-badge");
+      var headline = document.getElementById("headline");
+      var subtitle = document.getElementById("subtitle");
+      var metaRow = document.getElementById("meta-row");
+      var statsGrid = document.getElementById("stats-grid");
+      var rosterEl = document.getElementById("roster");
+      var codeSection = document.getElementById("code-section");
+      var codeBox = document.getElementById("code-box");
+      var copyBtn = document.getElementById("copy-btn");
+      var copyFeedback = document.getElementById("copy-feedback");
+      var howToSteps = document.getElementById("how-to-steps");
+
+      var activeRawCode = "";
+
+      function safeColor(hex) {
+        return typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#00e5ff";
+      }
+
+      function decodeBase64Utf8(b64) {
+        var normalized = b64.replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+        while (normalized.length % 4 !== 0) {
+          normalized += "=";
+        }
+        var binary = atob(normalized);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function parseFragment(hashStr) {
+        var raw = (hashStr || "").replace(/^#/, "").trim();
+        if (!raw) return null;
+
+        var parts = raw.split("&");
+        for (var i = 0; i < parts.length; i++) {
+          var part = parts[i];
+          var eq = part.indexOf("=");
+          if (eq > 0) {
+            var key = part.slice(0, eq).toLowerCase();
+            var val = part.slice(eq + 1);
+            try {
+              val = decodeURIComponent(val);
+            } catch (_) {
+              return null;
+            }
+            if (key === "vs") {
+              return { kind: "vs", code: val.startsWith("VS1:") ? val : "VS1:" + val };
+            }
+            if (key === "ec") {
+              return { kind: "ec", code: val.startsWith("EC1:") ? val : "EC1:" + val };
+            }
+            if (key === "code") {
+              if (val.startsWith("VS1:")) return { kind: "vs", code: val };
+              if (val.startsWith("EC1:")) return { kind: "ec", code: val };
+            }
+          }
+        }
+
+        try {
+          var decodedRaw = decodeURIComponent(raw);
+          if (decodedRaw.startsWith("VS1:")) return { kind: "vs", code: decodedRaw };
+          if (decodedRaw.startsWith("EC1:")) return { kind: "ec", code: decodedRaw };
+        } catch (_) {
+          return null;
+        }
+        return null;
+      }
+
+      function addPill(text, colorHex) {
+        var span = document.createElement("span");
+        span.className = "pill";
+        if (colorHex) {
+          var sw = document.createElement("span");
+          sw.className = "swatch";
+          sw.style.backgroundColor = safeColor(colorHex);
+          span.appendChild(sw);
+        }
+        span.appendChild(document.createTextNode(text));
+        metaRow.appendChild(span);
+      }
+
+      function setSteps(items) {
+        howToSteps.textContent = "";
+        for (var i = 0; i < items.length; i++) {
+          var li = document.createElement("li");
+          li.textContent = items[i];
+          howToSteps.appendChild(li);
+        }
+      }
+
+      function showError(title, detail) {
+        badge.textContent = "INVALID LINK";
+        badge.className = "badge err";
+        headline.textContent = title;
+        subtitle.textContent = detail;
+        metaRow.classList.add("hidden");
+        statsGrid.classList.add("hidden");
+        rosterEl.classList.add("hidden");
+        codeSection.classList.add("hidden");
+        copyBtn.classList.add("hidden");
+      }
+
+      function renderVS(code, packet) {
+        if (!packet || typeof packet.hostName !== "string" || !Array.isArray(packet.hostFighters) || packet.hostFighters.length === 0) {
+          showError("Invalid VS1: Challenge Link", "This challenge packet appears corrupted or incomplete. Ask your friend to share a fresh link from Pucks.");
+          return;
+        }
+
+        activeRawCode = code;
+        badge.textContent = "VS1 CHALLENGE";
+        badge.className = "badge vs";
+        headline.textContent = packet.hostName + " challenged you!";
+        subtitle.textContent = "Accept this squad challenge in Pucks Arena. If the app did not open automatically, install Pucks or copy the VS1: code below.";
+
+        metaRow.textContent = "";
+        if (packet.mode) addPill("MODE: " + String(packet.mode));
+        if (packet.layout) addPill("ARENA: " + String(packet.layout));
+        addPill("SQUAD: " + packet.hostFighters.length + (packet.hostFighters.length === 1 ? " FIGHTER" : " FIGHTERS"));
+        metaRow.classList.remove("hidden");
+
+        rosterEl.textContent = "";
+        for (var i = 0; i < packet.hostFighters.length; i++) {
+          var f = packet.hostFighters[i];
+          var tile = document.createElement("div");
+          tile.className = "fighter-tile";
+
+          var hdr = document.createElement("div");
+          hdr.className = "fighter-header";
+          var sw = document.createElement("span");
+          sw.className = "swatch";
+          sw.style.backgroundColor = safeColor(f.colorHex);
+          hdr.appendChild(sw);
+          hdr.appendChild(document.createTextNode(String(f.displayName || "Fighter")));
+
+          var sub = document.createElement("div");
+          sub.className = "fighter-sub";
+          var hp = typeof f.maxHP === "number" ? Math.ceil(f.maxHP) : "?";
+          var pwr = typeof f.powerScore === "number" ? f.powerScore : "?";
+          sub.textContent = String(f.archetypeClass || "Brawler") + " · HP " + hp + " · PWR " + pwr;
+
+          tile.appendChild(hdr);
+          tile.appendChild(sub);
+          rosterEl.appendChild(tile);
+        }
+        rosterEl.classList.remove("hidden");
+
+        codeBox.textContent = code;
+        codeSection.classList.remove("hidden");
+        copyBtn.textContent = "Copy VS1: Code";
+        copyBtn.classList.remove("hidden");
+
+        setSteps([
+          "Install Pucks on iOS or Android if you do not have it yet.",
+          "Tap Copy VS1: Code above.",
+          "Open Pucks -> Versus tab -> paste the VS1: code and tap Join VS1: Match."
+        ]);
+      }
+
+      function renderEC(code, fighter) {
+        if (!fighter || typeof fighter.displayName !== "string" || typeof fighter.maxHP !== "number") {
+          showError("Invalid EC1: Fighter Link", "This fighter DNA string appears corrupted or truncated. Ask your friend to share a fresh fighter link from Pucks Forge.");
+          return;
+        }
+
+        activeRawCode = code;
+        badge.textContent = "EC1 FIGHTER DNA";
+        badge.className = "badge ec";
+        headline.textContent = fighter.displayName;
+        subtitle.textContent = fighter.loreLine ? String(fighter.loreLine) : "Import this custom fighter directly into your Pucks Forge arsenal.";
+
+        metaRow.textContent = "";
+        addPill(String(fighter.archetypeClass || "Brawler"), fighter.colorHex);
+        addPill("HP " + Math.ceil(fighter.maxHP));
+        if (typeof fighter.powerScore === "number") addPill("PWR " + fighter.powerScore);
+        metaRow.classList.remove("hidden");
+
+        if (fighter.statRatings) {
+          statsGrid.textContent = "";
+          var stats = [
+            { label: "ATK", val: fighter.statRatings.atk, color: "#ff3b5c" },
+            { label: "DEF", val: fighter.statRatings.def, color: "#30d158" },
+            { label: "SPD", val: fighter.statRatings.spd, color: "#00e5ff" },
+            { label: "UTL", val: fighter.statRatings.util, color: "#ffd60a" }
+          ];
+          for (var i = 0; i < stats.length; i++) {
+            var box = document.createElement("div");
+            box.className = "stat-box";
+            var lbl = document.createElement("span");
+            lbl.className = "stat-label";
+            lbl.textContent = stats[i].label;
+            var val = document.createElement("span");
+            val.className = "stat-val";
+            val.style.color = stats[i].color;
+            val.textContent = stats[i].val !== undefined ? String(stats[i].val) : "-";
+            box.appendChild(lbl);
+            box.appendChild(val);
+            statsGrid.appendChild(box);
+          }
+          statsGrid.classList.remove("hidden");
+        }
+
+        codeBox.textContent = code;
+        codeSection.classList.remove("hidden");
+        copyBtn.textContent = "Copy EC1: DNA Code";
+        copyBtn.classList.remove("hidden");
+
+        setSteps([
+          "Install Pucks on iOS or Android if you do not have it yet.",
+          "Tap Copy EC1: DNA Code above.",
+          "Open Pucks -> Forge tab -> paste the EC1: code and tap MELT TO ARSENAL."
+        ]);
+      }
+
+      copyBtn.addEventListener("click", function () {
+        if (!activeRawCode) return;
+        function onCopied() {
+          copyFeedback.textContent = "Copied code to clipboard! Paste it inside Pucks.";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(activeRawCode).then(onCopied).catch(function () {
+            fallbackCopy(activeRawCode, onCopied);
+          });
+        } else {
+          fallbackCopy(activeRawCode, onCopied);
+        }
+      });
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onDone();
+        } catch (_) {
+          copyFeedback.textContent = "Select the code box above and copy manually.";
+        }
+        document.body.removeChild(ta);
+      }
+
+      function init() {
+        var parsed = parseFragment(window.location.hash);
+        if (!parsed) {
+          showError(
+            "No Share Code Found",
+            "This link does not contain a Pucks VS1: challenge or EC1: fighter payload. Ask your friend to re-share from Pucks."
+          );
+          return;
+        }
+        try {
+          var prefix = parsed.kind === "vs" ? "VS1:" : "EC1:";
+          var b64 = parsed.code.slice(prefix.length);
+          var jsonStr = decodeBase64Utf8(b64);
+          var data = JSON.parse(jsonStr);
+          if (parsed.kind === "vs") {
+            renderVS(parsed.code, data);
+          } else {
+            renderEC(parsed.code, data);
+          }
+        } catch (_) {
+          showError(
+            "Could Not Decode Share Link",
+            "The shared " + (parsed.kind === "vs" ? "VS1: challenge" : "EC1: fighter DNA") + " payload could not be decoded. Make sure the full link was copied."
+          );
+        }
+      }
+
+      window.addEventListener("hashchange", init);
+      init();
+    })();
+  </script>
+</body>
+</html>

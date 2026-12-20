@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.com.pucks.ios"
+        ],
+        "components": [
+          {
+            "/": "/share",
+            "comment": "Matches Pucks share fallback route"
+          },
+          {
+            "/": "/share/*",
+            "comment": "Matches Pucks share fallback subpaths"
+          }
+        ]
+      }
+    ]
+  }
+}
