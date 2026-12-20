@@ -14,6 +14,7 @@
       --crimson: #ff3b5c;
       --text: #f0f6ff;
       --muted: #9eb0cc;
+      --btn-secondary-border: #6c7f99;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -96,11 +97,15 @@
       justify-content: center;
       padding: 13px 18px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--btn-secondary-border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       font-weight: 600;
       text-decoration: none;
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      background: rgba(255, 255, 255, 0.10);
     }
     .btn-primary:focus-visible, .btn-secondary:focus-visible, a:focus-visible {
       outline: 2px solid var(--cyan);
