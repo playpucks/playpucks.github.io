@@ -32,9 +32,19 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.65;
     }
-    main {
+    .wrap {
       max-width: 720px;
       margin: 0 auto;
+    }
+    .site-header {
+      margin-bottom: 16px;
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    main.wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -44,24 +54,59 @@
     h2 { margin: 24px 0 8px; font-size: 1.15rem; color: var(--accent); }
     p, li { color: var(--muted); }
     a { color: var(--accent); }
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     .meta {
       margin: 0 0 20px;
       font-size: 0.9rem;
       color: var(--muted);
     }
+    .meta .sep {
+      margin: 0 0.45em;
+    }
     .back {
-      display: inline-block;
-      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.9rem;
       text-decoration: none;
+    }
+    .back:hover {
+      text-decoration: underline;
+    }
+    .site-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .site-footer a {
+      text-decoration: none;
+    }
+    .site-footer a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
-  <main>
-    <a class="back" href="./index.html">&larr; Back to Pucks</a>
+  <header class="wrap site-header">
+    <nav aria-label="Site navigation">
+      <ul class="nav-list">
+        <li><a class="back" href="./index.html"><span aria-hidden="true">&larr;</span> Back to Pucks</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wrap">
     <h1>Privacy Policy</h1>
-    <p class="meta"><strong>App:</strong> Pucks &nbsp;&middot;&nbsp; <strong>Effective Date:</strong> December 2026 &nbsp;&middot;&nbsp; <strong>Contact:</strong> <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></p>
+    <p class="meta"><strong>App:</strong> Pucks<span class="sep" aria-hidden="true">&middot;</span><strong>Effective Date:</strong> December 2026<span class="sep" aria-hidden="true">&middot;</span><strong>Contact:</strong> <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></p>
 
     <h2>1. No Accounts &amp; Local Storage</h2>
     <p>
@@ -98,5 +143,10 @@
       Questions about this policy can be sent to <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a>.
     </p>
   </main>
+
+  <footer class="wrap site-footer">
+    <span>&copy; 2026 Pucks</span>
+    <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a>
+  </footer>
 </body>
 </html>
