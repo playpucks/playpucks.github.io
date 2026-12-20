@@ -290,8 +290,8 @@
       <strong style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); font-size: 0.9rem;">HOW TO PLAY THIS SHARE LINK</strong>
       <ol id="how-to-steps" class="steps">
         <li>Install Pucks on iOS or Android using the beta download links above.</li>
-        <li>If Pucks is already installed, tapping a share link opens it directly in the app.</li>
-        <li>You can also tap <strong>Copy Code</strong> and paste it into the <strong>Versus</strong> or <strong>Forge</strong> tab on iOS, Android, or macOS.</li>
+        <li>Tap <strong>Copy Code</strong> and paste it into the <strong>Versus</strong> or <strong>Forge</strong> tab on iOS, Android, or macOS.</li>
+        <li>Direct one-tap app opening will activate automatically once production Universal Links and App Links are published.</li>
       </ol>
     </section>
 
@@ -307,6 +307,9 @@
 
   <script>
     (function () {
+      var MAX_PAYLOAD_BYTES = 32768;
+      var MAX_FIGHTERS = 8;
+
       var badge = document.getElementById("kind-badge");
       var headline = document.getElementById("headline");
       var subtitle = document.getElementById("subtitle");
@@ -318,24 +321,50 @@
       var copyBtn = document.getElementById("copy-btn");
       var copyFeedback = document.getElementById("copy-feedback");
       var howToSteps = document.getElementById("how-to-steps");
+      var installIos = document.getElementById("install-ios");
+      var installAndroid = document.getElementById("install-android");
 
       var activeRawCode = "";
+
+      function applySrcAttribution() {
+        var src = new URLSearchParams(window.location.search).get("src");
+        if (!src || !src.trim()) return;
+        var trimmed = src.trim();
+        [installIos, installAndroid].forEach(function (anchor) {
+          if (!anchor) return;
+          try {
+            var url = new URL(anchor.href);
+            url.searchParams.set("src", trimmed);
+            anchor.href = url.toString();
+          } catch (_) {}
+        });
+      }
 
       function safeColor(hex) {
         return typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#00e5ff";
       }
 
+      function utf8ByteLength(str) {
+        return new TextEncoder().encode(str).length;
+      }
+
       function decodeBase64Utf8(b64) {
         var normalized = b64.replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
-        while (normalized.length % 4 !== 0) {
-          normalized += "=";
+        if (!normalized) return null;
+        var rem = normalized.length % 4;
+        if (rem === 1) return null;
+        if (rem > 0) {
+          normalized += "====".slice(rem);
         }
         var binary = atob(normalized);
         var bytes = new Uint8Array(binary.length);
         for (var i = 0; i < binary.length; i++) {
           bytes[i] = binary.charCodeAt(i);
         }
-        return new TextDecoder("utf-8").decode(bytes);
+        return {
+          jsonStr: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+          stdBase64: normalized
+        };
       }
 
       function parseFragment(hashStr) {
@@ -399,29 +428,70 @@
         }
       }
 
+      function resetView() {
+        activeRawCode = "";
+        metaRow.textContent = "";
+        metaRow.classList.add("hidden");
+        statsGrid.textContent = "";
+        statsGrid.classList.add("hidden");
+        rosterEl.textContent = "";
+        rosterEl.classList.add("hidden");
+        codeBox.textContent = "";
+        codeSection.classList.add("hidden");
+        copyBtn.classList.add("hidden");
+        copyFeedback.textContent = "";
+      }
+
       function showError(title, detail) {
+        resetView();
         badge.textContent = "INVALID LINK";
         badge.className = "badge err";
         headline.textContent = title;
         subtitle.textContent = detail;
-        metaRow.classList.add("hidden");
-        statsGrid.classList.add("hidden");
-        rosterEl.classList.add("hidden");
-        codeSection.classList.add("hidden");
-        copyBtn.classList.add("hidden");
+      }
+
+      function isValidShortString(val, maxLen) {
+        return typeof val === "string" && val.trim().length > 0 && val.length <= maxLen;
+      }
+
+      function isValidMaxHP(val) {
+        return typeof val === "number" && Number.isFinite(val) && val > 0 && val <= 500;
       }
 
       function renderVS(code, packet) {
-        if (!packet || typeof packet.hostName !== "string" || !Array.isArray(packet.hostFighters) || packet.hostFighters.length === 0) {
+        if (
+          !packet ||
+          typeof packet !== "object" ||
+          !isValidShortString(packet.hostName, 64) ||
+          (packet.mode !== undefined && !isValidShortString(String(packet.mode), 64)) ||
+          (packet.layout !== undefined && !isValidShortString(String(packet.layout), 64)) ||
+          !Array.isArray(packet.hostFighters) ||
+          packet.hostFighters.length === 0 ||
+          packet.hostFighters.length > MAX_FIGHTERS
+        ) {
           showError("Invalid VS1: Challenge Link", "This challenge packet appears corrupted or incomplete. Ask your friend to share a fresh link from Pucks.");
           return;
+        }
+
+        for (var k = 0; k < packet.hostFighters.length; k++) {
+          var fighterCheck = packet.hostFighters[k];
+          if (
+            !fighterCheck ||
+            typeof fighterCheck !== "object" ||
+            !isValidShortString(fighterCheck.displayName, 64) ||
+            (fighterCheck.archetypeClass !== undefined && typeof fighterCheck.archetypeClass === "string" && fighterCheck.archetypeClass.length > 64) ||
+            (fighterCheck.maxHP !== undefined && !isValidMaxHP(fighterCheck.maxHP))
+          ) {
+            showError("Invalid VS1: Challenge Link", "This challenge packet contains invalid fighter data. Ask your friend to share a fresh link from Pucks.");
+            return;
+          }
         }
 
         activeRawCode = code;
         badge.textContent = "VS1 CHALLENGE";
         badge.className = "badge vs";
         headline.textContent = packet.hostName + " challenged you!";
-        subtitle.textContent = "Accept this squad challenge in Pucks Arena. If the app did not open automatically, install Pucks or copy the VS1: code below.";
+        subtitle.textContent = "Accept this squad challenge in Pucks Arena. Install Pucks or copy the VS1: code below to paste inside the Versus tab.";
 
         metaRow.textContent = "";
         if (packet.mode) addPill("MODE: " + String(packet.mode));
@@ -441,12 +511,12 @@
           sw.className = "swatch";
           sw.style.backgroundColor = safeColor(f.colorHex);
           hdr.appendChild(sw);
-          hdr.appendChild(document.createTextNode(String(f.displayName || "Fighter")));
+          hdr.appendChild(document.createTextNode(String(f.displayName)));
 
           var sub = document.createElement("div");
           sub.className = "fighter-sub";
-          var hp = typeof f.maxHP === "number" ? Math.ceil(f.maxHP) : "?";
-          var pwr = typeof f.powerScore === "number" ? f.powerScore : "?";
+          var hp = typeof f.maxHP === "number" && Number.isFinite(f.maxHP) ? Math.ceil(f.maxHP) : "?";
+          var pwr = typeof f.powerScore === "number" && Number.isFinite(f.powerScore) ? Math.round(f.powerScore) : "?";
           sub.textContent = String(f.archetypeClass || "Brawler") + " · HP " + hp + " · PWR " + pwr;
 
           tile.appendChild(hdr);
@@ -468,7 +538,13 @@
       }
 
       function renderEC(code, fighter) {
-        if (!fighter || typeof fighter.displayName !== "string" || typeof fighter.maxHP !== "number") {
+        if (
+          !fighter ||
+          typeof fighter !== "object" ||
+          !isValidShortString(fighter.displayName, 64) ||
+          !isValidMaxHP(fighter.maxHP) ||
+          (fighter.archetypeClass !== undefined && typeof fighter.archetypeClass === "string" && fighter.archetypeClass.length > 64)
+        ) {
           showError("Invalid EC1: Fighter Link", "This fighter DNA string appears corrupted or truncated. Ask your friend to share a fresh fighter link from Pucks Forge.");
           return;
         }
@@ -482,10 +558,12 @@
         metaRow.textContent = "";
         addPill(String(fighter.archetypeClass || "Brawler"), fighter.colorHex);
         addPill("HP " + Math.ceil(fighter.maxHP));
-        if (typeof fighter.powerScore === "number") addPill("PWR " + fighter.powerScore);
+        if (typeof fighter.powerScore === "number" && Number.isFinite(fighter.powerScore)) {
+          addPill("PWR " + Math.round(fighter.powerScore));
+        }
         metaRow.classList.remove("hidden");
 
-        if (fighter.statRatings) {
+        if (fighter.statRatings && typeof fighter.statRatings === "object") {
           statsGrid.textContent = "";
           var stats = [
             { label: "ATK", val: fighter.statRatings.atk, color: "#ff3b5c" },
@@ -502,7 +580,7 @@
             var val = document.createElement("span");
             val.className = "stat-val";
             val.style.color = stats[i].color;
-            val.textContent = stats[i].val !== undefined ? String(stats[i].val) : "-";
+            val.textContent = typeof stats[i].val === "number" && Number.isFinite(stats[i].val) ? String(Math.round(stats[i].val)) : "-";
             box.appendChild(lbl);
             box.appendChild(val);
             statsGrid.appendChild(box);
@@ -553,6 +631,7 @@
       }
 
       function init() {
+        resetView();
         var parsed = parseFragment(window.location.hash);
         if (!parsed) {
           showError(
@@ -561,15 +640,33 @@
           );
           return;
         }
+        if (parsed.code.length > MAX_PAYLOAD_BYTES || utf8ByteLength(parsed.code) > MAX_PAYLOAD_BYTES) {
+          showError(
+            "Share Link Too Large",
+            "This share payload exceeds the 32 KB safety limit and cannot be decoded."
+          );
+          return;
+        }
         try {
           var prefix = parsed.kind === "vs" ? "VS1:" : "EC1:";
           var b64 = parsed.code.slice(prefix.length);
-          var jsonStr = decodeBase64Utf8(b64);
-          var data = JSON.parse(jsonStr);
+          var decoded = decodeBase64Utf8(b64);
+          if (!decoded) {
+            throw new Error("Invalid base64");
+          }
+          var canonicalCode = prefix + decoded.stdBase64;
+          if (canonicalCode.length > MAX_PAYLOAD_BYTES) {
+            showError(
+              "Share Link Too Large",
+              "This share payload exceeds the 32 KB safety limit and cannot be decoded."
+            );
+            return;
+          }
+          var data = JSON.parse(decoded.jsonStr);
           if (parsed.kind === "vs") {
-            renderVS(parsed.code, data);
+            renderVS(canonicalCode, data);
           } else {
-            renderEC(parsed.code, data);
+            renderEC(canonicalCode, data);
           }
         } catch (_) {
           showError(
@@ -579,6 +676,7 @@
         }
       }
 
+      applySrcAttribution();
       window.addEventListener("hashchange", init);
       init();
     })();
