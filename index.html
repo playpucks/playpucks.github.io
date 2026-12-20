@@ -201,6 +201,24 @@
       font-size: 0.85rem;
       color: #1e293b;
     }
+    .fallback-note {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 229, 255, 0.08);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .fallback-note[hidden] {
+      display: none;
+    }
+    .hero-waitlist.is-fallback .btn-fallback {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--cyan), #2e7dff);
+      color: #05080f;
+      font-weight: 800;
+    }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
@@ -285,6 +303,15 @@
     footer a:hover {
       text-decoration: underline;
     }
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-sep {
+      color: rgba(158, 176, 204, 0.55);
+    }
   </style>
 </head>
 <body>
@@ -296,7 +323,7 @@
         <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
       </div>
 
-      <section class="card hero-waitlist" aria-label="Beta Waitlist">
+      <section id="waitlist-card" class="card hero-waitlist" aria-label="Beta Waitlist">
         <div class="waitlist-header">
           <h2>Join the Early Access Waitlist</h2>
           <p>Forge absurd matchups from any prompt, flick your fighter in God Hand or Wi-Fi Party, and export 9:16 replay clips.</p>
@@ -305,9 +332,8 @@
           <iframe
             id="tally-embed"
             data-tally-src="https://tally.so/embed/X5GLd4?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
-            loading="lazy"
             width="100%"
-            height="240"
+            height="260"
             frameborder="0"
             marginheight="0"
             marginwidth="0"
@@ -317,6 +343,9 @@
             <p class="embed-note">JavaScript is disabled. Use the direct waitlist button below to sign up.</p>
           </noscript>
         </div>
+        <p id="tally-fallback-note" class="fallback-note" role="status" hidden>
+          The inline form script is blocked or unavailable. Use <strong>Open Waitlist Directly</strong> below to sign up with your referral link intact.
+        </p>
         <div class="cta-row">
           <a id="beta-cta" class="btn-secondary btn-fallback" href="https://tally.so/r/X5GLd4" target="_blank" rel="noopener noreferrer">Open Waitlist Directly &rarr;</a>
           <a class="btn-secondary" href="https://www.youtube.com/@playpucks" target="_blank" rel="noopener noreferrer">Watch Clips on YouTube</a>
@@ -329,7 +358,6 @@
           <video
             id="gameplay-video"
             class="preview-video"
-            autoplay
             muted
             loop
             playsinline
@@ -368,13 +396,15 @@
 
     <footer>
       <span>&copy; 2026 Pucks</span>
-      <span>
+      <nav class="footer-nav" aria-label="Footer Links">
+        <a href="mailto:playpucks@gmail.com">Support</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="./privacy.html">Privacy Policy</a>
-        &nbsp;&middot;&nbsp;
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        &nbsp;&middot;&nbsp;
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
-      </span>
+      </nav>
     </footer>
   </main>
   <script>
@@ -416,9 +446,9 @@
         var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         var syncMotionPreference = function () {
           if (motionQuery.matches) {
-            video.removeAttribute("autoplay");
             video.pause();
           } else {
+            video.muted = true;
             var playPromise = video.play();
             if (playPromise && typeof playPromise.catch === "function") {
               playPromise.catch(function () {});
@@ -431,11 +461,25 @@
         }
       }
 
+      var waitlistCard = document.getElementById("waitlist-card");
+      var fallbackNote = document.getElementById("tally-fallback-note");
+      var activateFallback = function () {
+        if (embed && embed.dataset.tallySrc && !embed.src) {
+          embed.src = embed.dataset.tallySrc;
+        }
+        if (waitlistCard) {
+          waitlistCard.classList.add("is-fallback");
+        }
+        if (fallbackNote) {
+          fallbackNote.hidden = false;
+        }
+      };
+
       var loadEmbeds = function () {
         if (typeof window.Tally !== "undefined" && typeof window.Tally.loadEmbeds === "function") {
           window.Tally.loadEmbeds();
-        } else if (embed && embed.dataset.tallySrc && !embed.src) {
-          embed.src = embed.dataset.tallySrc;
+        } else {
+          activateFallback();
         }
       };
 
@@ -446,7 +490,7 @@
         script.src = "https://tally.so/widgets/embed.js";
         script.async = true;
         script.onload = loadEmbeds;
-        script.onerror = loadEmbeds;
+        script.onerror = activateFallback;
         document.body.appendChild(script);
       }
     })();
