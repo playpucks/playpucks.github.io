@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playpucks.github.io/sitemap.xml

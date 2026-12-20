@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pucks — Physics Arena Brawler</title>
   <meta name="description" content="Type any combatants, drop them in a physics arena, watch chaos decide. Coming to iOS, Android, and macOS." />
+  <link rel="canonical" href="https://playpucks.github.io/" />
+  <meta property="og:title" content="Pucks Arena — Physics Arena Brawler" />
+  <meta property="og:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta waitlist." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://playpucks.github.io/" />
+  <meta property="og:image" content="https://playpucks.github.io/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pucks Arena physics battle preview showing neon cyan and crimson pucks colliding in the Cyber Grid arena" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pucks Arena — Physics Arena Brawler" />
+  <meta name="twitter:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta waitlist." />
+  <meta name="twitter:image" content="https://playpucks.github.io/assets/og-preview.png" />
   <style>
     :root {
       --bg: #070a12;
@@ -30,12 +43,96 @@
       line-height: 1.55;
     }
     .wrap {
-      max-width: 720px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 40px 20px 56px;
+      padding: 32px 20px 56px;
       display: flex;
       flex-direction: column;
       gap: 28px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "intro"
+        "media"
+        "waitlist";
+      gap: 20px;
+      align-items: start;
+    }
+    .hero-intro {
+      grid-area: intro;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .hero-waitlist {
+      grid-area: waitlist;
+      min-width: 0;
+    }
+    .hero-media {
+      grid-area: media;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-frame {
+      position: relative;
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #05080f;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 229, 255, 0.08);
+    }
+    .preview-video,
+    .preview-poster {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .preview-poster {
+      display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .preview-video {
+        display: none;
+      }
+      .preview-poster {
+        display: block;
+      }
+    }
+    .preview-caption {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    @media (min-width: 768px) {
+      .wrap {
+        padding: 40px 24px 56px;
+      }
+      .hero {
+        grid-template-columns: minmax(0, 1.3fr) minmax(240px, 280px);
+        grid-template-areas:
+          "intro media"
+          "waitlist media";
+        gap: 22px 32px;
+      }
+      .hero-media {
+        position: sticky;
+        top: 24px;
+      }
+      .preview-frame {
+        max-width: 280px;
+      }
     }
     .badge {
       display: inline-block;
@@ -54,7 +151,7 @@
     h1 {
       margin: 0;
       font-size: clamp(2.2rem, 6vw, 3.2rem);
-      line-height: 1.1;
+      line-height: 1.08;
       letter-spacing: -0.02em;
     }
     .accent {
@@ -62,31 +159,66 @@
     }
     .lead {
       margin: 0;
-      font-size: 1.125rem;
+      font-size: 1.08rem;
       color: var(--muted);
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .waitlist-header {
+      margin-bottom: 14px;
+    }
+    .waitlist-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .waitlist-header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .tally-wrap {
+      min-height: 220px;
+      padding: 14px 16px 4px;
+      border-radius: 12px;
+      background: rgba(240, 246, 255, 0.96);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      overflow: hidden;
+    }
+    .tally-wrap iframe {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+    }
+    .embed-note {
+      margin: 4px 0 10px;
+      font-size: 0.85rem;
+      color: #1e293b;
     }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 13px 22px;
+      padding: 11px 18px;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--cyan), #2e7dff);
       color: #05080f;
       font-weight: 800;
+      font-size: 0.92rem;
       text-decoration: none;
       letter-spacing: 0.01em;
     }
@@ -94,13 +226,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 13px 18px;
+      padding: 11px 16px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       font-weight: 600;
+      font-size: 0.9rem;
       text-decoration: none;
+    }
+    .btn-fallback {
+      border-color: var(--border);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--cyan);
     }
     .btn-primary:focus-visible, .btn-secondary:focus-visible, a:focus-visible {
       outline: 2px solid var(--cyan);
@@ -108,7 +246,7 @@
     }
     .pillars {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
     }
     .pillar {
@@ -151,19 +289,66 @@
 </head>
 <body>
   <main class="wrap">
-    <span class="badge">iOS &middot; Android &middot; macOS</span>
-    <h1>PUCKS <span class="accent">ARENA</span></h1>
-    <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
-
-    <section class="card" aria-label="Beta Waitlist">
-      <p style="margin: 0;">
-        Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
-      </p>
-      <div class="cta-row">
-        <a id="beta-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join Android / iOS Beta</a>
-        <a class="btn-secondary" href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">Watch Clips on YouTube</a>
-        <a class="btn-secondary" href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Follow on Instagram</a>
+    <section class="hero" aria-label="Pucks Arena Overview and Beta Waitlist">
+      <div class="hero-intro">
+        <span class="badge">iOS &middot; Android &middot; macOS</span>
+        <h1>PUCKS <span class="accent">ARENA</span></h1>
+        <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
       </div>
+
+      <section class="card hero-waitlist" aria-label="Beta Waitlist">
+        <div class="waitlist-header">
+          <h2>Join the Early Access Waitlist</h2>
+          <p>Forge absurd matchups from any prompt, flick your fighter in God Hand or Wi-Fi Party, and export 9:16 replay clips.</p>
+        </div>
+        <div class="tally-wrap">
+          <iframe
+            id="tally-embed"
+            data-tally-src="https://tally.so/embed/X5GLd4?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+            loading="lazy"
+            width="100%"
+            height="240"
+            frameborder="0"
+            marginheight="0"
+            marginwidth="0"
+            title="Pucks Arena Early Access Waitlist">
+          </iframe>
+          <noscript>
+            <p class="embed-note">JavaScript is disabled. Use the direct waitlist button below to sign up.</p>
+          </noscript>
+        </div>
+        <div class="cta-row">
+          <a id="beta-cta" class="btn-secondary btn-fallback" href="https://tally.so/r/X5GLd4" target="_blank" rel="noopener noreferrer">Open Waitlist Directly &rarr;</a>
+          <a class="btn-secondary" href="https://www.youtube.com/@playpucks" target="_blank" rel="noopener noreferrer">Watch Clips on YouTube</a>
+          <a class="btn-secondary" href="https://www.instagram.com/playpucks/" target="_blank" rel="noopener noreferrer">Follow on Instagram</a>
+        </div>
+      </section>
+
+      <aside class="hero-media" aria-label="Gameplay Preview">
+        <div class="preview-frame">
+          <video
+            id="gameplay-video"
+            class="preview-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="./assets/gameplay-poster.jpg"
+            width="540"
+            height="960"
+            aria-label="Looping 9:16 Pucks Arena gameplay preview">
+            <source src="./assets/gameplay-preview.mp4" type="video/mp4" />
+          </video>
+          <img
+            class="preview-poster"
+            src="./assets/gameplay-poster.jpg"
+            alt="Pucks Arena 9:16 gameplay preview showing neon cyan and crimson pucks colliding in the Cyber Grid arena"
+            width="540"
+            height="960" />
+        </div>
+        <p class="preview-caption">9:16 Physics Replay Preview</p>
+      </aside>
     </section>
 
     <section class="pillars" aria-label="Highlights">
@@ -194,12 +379,75 @@
   </main>
   <script>
     (function () {
-      var src = new URLSearchParams(window.location.search).get("src");
+      var attributionKeys = ["src", "utm_source", "utm_medium", "utm_campaign"];
+      var incoming = new URLSearchParams(window.location.search);
+      var forwarded = [];
+
+      for (var i = 0; i < attributionKeys.length; i++) {
+        var key = attributionKeys[i];
+        var val = incoming.get(key);
+        if (val && val.trim()) {
+          forwarded.push([key, val.trim()]);
+        }
+      }
+
+      var embed = document.getElementById("tally-embed");
       var cta = document.getElementById("beta-cta");
-      if (src && src.trim() && cta) {
-        var url = new URL(cta.href);
-        url.searchParams.set("src", src.trim());
-        cta.href = url.toString();
+
+      if (forwarded.length > 0) {
+        if (embed && embed.dataset.tallySrc) {
+          var embedUrl = new URL(embed.dataset.tallySrc);
+          for (var j = 0; j < forwarded.length; j++) {
+            embedUrl.searchParams.set(forwarded[j][0], forwarded[j][1]);
+          }
+          embed.dataset.tallySrc = embedUrl.toString();
+        }
+        if (cta && cta.href) {
+          var ctaUrl = new URL(cta.href);
+          for (var k = 0; k < forwarded.length; k++) {
+            ctaUrl.searchParams.set(forwarded[k][0], forwarded[k][1]);
+          }
+          cta.href = ctaUrl.toString();
+        }
+      }
+
+      var video = document.getElementById("gameplay-video");
+      if (video && window.matchMedia) {
+        var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var syncMotionPreference = function () {
+          if (motionQuery.matches) {
+            video.removeAttribute("autoplay");
+            video.pause();
+          } else {
+            var playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(function () {});
+            }
+          }
+        };
+        syncMotionPreference();
+        if (typeof motionQuery.addEventListener === "function") {
+          motionQuery.addEventListener("change", syncMotionPreference);
+        }
+      }
+
+      var loadEmbeds = function () {
+        if (typeof window.Tally !== "undefined" && typeof window.Tally.loadEmbeds === "function") {
+          window.Tally.loadEmbeds();
+        } else if (embed && embed.dataset.tallySrc && !embed.src) {
+          embed.src = embed.dataset.tallySrc;
+        }
+      };
+
+      if (typeof window.Tally !== "undefined") {
+        loadEmbeds();
+      } else {
+        var script = document.createElement("script");
+        script.src = "https://tally.so/widgets/embed.js";
+        script.async = true;
+        script.onload = loadEmbeds;
+        script.onerror = loadEmbeds;
+        document.body.appendChild(script);
       }
     })();
   </script>
