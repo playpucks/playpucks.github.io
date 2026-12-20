@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pucks — Physics Arena Brawler</title>
   <meta name="description" content="Type any combatants, drop them in a physics arena, watch chaos decide. Coming to iOS, Android, and macOS." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <style>
     :root {
       --bg: #070a12;
@@ -194,12 +195,205 @@
   </main>
   <script>
     (function () {
-      var src = new URLSearchParams(window.location.search).get("src");
-      var cta = document.getElementById("beta-cta");
-      if (src && src.trim() && cta) {
-        var url = new URL(cta.href);
-        url.searchParams.set("src", src.trim());
-        cta.href = url.toString();
+      var KEYS = ["src", "utm_source", "utm_medium", "utm_campaign", "utm_content", "ref"];
+      var STORAGE_KEY = "pucks_attribution";
+      var MAX_CAMPAIGN_LEN = 48;
+      var SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+      var VS1_RE = /^vs1/i;
+      var BASE64_JSON_RE = /^eyj[a-z0-9_-]{12,}$/i;
+
+      var ALLOWLISTS = {
+        src: {
+          yt: true, yt_short: true, yt_shorts: true, yt_bio: true, youtube: true,
+          ig: true, ig_bio: true, ig_reel: true, instagram: true,
+          tiktok: true, reddit: true, x: true, twitter: true, discord: true,
+          github: true, web: true, site: true, app: true,
+          ios: true, android: true, macos: true, beta: true, press: true, friend: true, qr: true
+        },
+        utm_source: {
+          youtube: true, yt: true, instagram: true, ig: true,
+          tiktok: true, reddit: true, x: true, twitter: true, discord: true,
+          github: true, google: true, apple: true, play: true, appstore: true,
+          web: true, direct: true, newsletter: true, press: true, friend: true
+        },
+        utm_medium: {
+          bio: true, short: true, shorts: true, video: true, reel: true, reels: true,
+          post: true, story: true, comment: true, pinned: true, profile: true,
+          social: true, organic: true, referral: true, link: true, card: true,
+          qr: true, share: true, email: true, beta: true
+        },
+        ref: {
+          ytbio: true, yt_bio: true, yt_short: true, yt_shorts: true, ig_bio: true,
+          youtube: true, instagram: true, tiktok: true, reddit: true, x: true,
+          discord: true, github: true, google: true, duckduckgo: true, bing: true,
+          hackernews: true, google_play: true, app_store: true,
+          web: true, beta: true, press: true, friend: true
+        }
+      };
+
+      var REFERRER_HOST_MAP = {
+        "youtube.com": "youtube",
+        "youtu.be": "youtube",
+        "instagram.com": "instagram",
+        "tiktok.com": "tiktok",
+        "reddit.com": "reddit",
+        "redd.it": "reddit",
+        "x.com": "x",
+        "twitter.com": "x",
+        "t.co": "x",
+        "discord.com": "discord",
+        "discord.gg": "discord",
+        "github.com": "github",
+        "google.com": "google",
+        "duckduckgo.com": "duckduckgo",
+        "bing.com": "bing",
+        "news.ycombinator.com": "hackernews",
+        "play.google.com": "google_play",
+        "apps.apple.com": "app_store"
+      };
+
+      function sanitizeValue(key, raw) {
+        if (typeof raw !== "string") return null;
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.length > MAX_CAMPAIGN_LEN) return null;
+        if (VS1_RE.test(trimmed) || trimmed.indexOf(":") !== -1 || BASE64_JSON_RE.test(trimmed)) {
+          return null;
+        }
+        var normalized = trimmed.toLowerCase();
+        if (!SLUG_RE.test(normalized)) return null;
+        var table = ALLOWLISTS[key];
+        if (table) {
+          return Object.prototype.hasOwnProperty.call(table, normalized) ? normalized : null;
+        }
+        return normalized;
+      }
+
+      function mapReferrerHost(referrer) {
+        if (typeof referrer !== "string" || !referrer) return null;
+        try {
+          var parsed = new URL(referrer);
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+          var host = parsed.hostname.trim().toLowerCase();
+          if (!host || host === window.location.hostname.toLowerCase()) return null;
+          var domains = Object.keys(REFERRER_HOST_MAP);
+          for (var i = 0; i < domains.length; i++) {
+            var domain = domains[i];
+            if (host === domain || host.slice(-(domain.length + 1)) === "." + domain) {
+              return sanitizeValue("ref", REFERRER_HOST_MAP[domain]);
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function getStorage() {
+        try {
+          return window.sessionStorage || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function readStored() {
+        var storage = getStorage();
+        if (!storage) return {};
+        try {
+          var raw = storage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          var result = {};
+          for (var i = 0; i < KEYS.length; i++) {
+            var key = KEYS[i];
+            var clean = sanitizeValue(key, parsed[key]);
+            if (clean) {
+              result[key] = clean;
+            }
+          }
+          return result;
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writeStored(data) {
+        var storage = getStorage();
+        if (!storage) return;
+        try {
+          storage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      function appendToTallyUrl(rawUrl, attribution) {
+        if (typeof rawUrl !== "string" || !rawUrl) return null;
+        try {
+          var url = new URL(rawUrl, window.location.href);
+          if (url.protocol !== "https:") return null;
+          var host = url.hostname.toLowerCase();
+          if (host !== "tally.so" && host.slice(-9) !== ".tally.so") return null;
+          for (var i = 0; i < KEYS.length; i++) {
+            var k = KEYS[i];
+            if (attribution[k]) {
+              url.searchParams.set(k, attribution[k]);
+            }
+          }
+          return url.toString();
+        } catch (e) {
+          return null;
+        }
+      }
+
+      var incoming = {};
+      var hasIncoming = false;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        for (var i = 0; i < KEYS.length; i++) {
+          var key = KEYS[i];
+          var clean = sanitizeValue(key, params.get(key));
+          if (clean) {
+            incoming[key] = clean;
+            hasIncoming = true;
+          }
+        }
+      } catch (e) {}
+
+      var attribution = hasIncoming ? incoming : readStored();
+
+      if (Object.keys(attribution).length === 0 && document.referrer) {
+        var refLabel = mapReferrerHost(document.referrer);
+        if (refLabel) {
+          attribution.ref = refLabel;
+        }
+      }
+
+      if (Object.keys(attribution).length > 0) {
+        writeStored(attribution);
+
+        var cta = document.getElementById("beta-cta");
+        if (cta && cta.href) {
+          var updatedCta = appendToTallyUrl(cta.href, attribution);
+          if (updatedCta) {
+            cta.href = updatedCta;
+          }
+        }
+
+        var embed = document.getElementById("tally-embed");
+        if (embed) {
+          var tallySrc = embed.getAttribute("data-tally-src");
+          if (tallySrc) {
+            var updatedEmbedSrc = appendToTallyUrl(tallySrc, attribution);
+            if (updatedEmbedSrc) {
+              embed.setAttribute("data-tally-src", updatedEmbedSrc);
+            }
+          }
+          var currentSrc = embed.getAttribute("src");
+          if (currentSrc) {
+            var updatedCurrentSrc = appendToTallyUrl(currentSrc, attribution);
+            if (updatedCurrentSrc) {
+              embed.setAttribute("src", updatedCurrentSrc);
+            }
+          }
+        }
       }
     })();
   </script>
