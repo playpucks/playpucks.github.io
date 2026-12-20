@@ -42,6 +42,7 @@ body {
 
 a,
 code {
+  overflow-wrap: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -57,5 +58,5 @@ button:focus-visible,
 .back:focus-visible,
 footer a:hover,
 footer a:focus-visible {
-  text-decoration: underline;
+  text-decoration-line: underline;
 }
