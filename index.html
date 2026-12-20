@@ -32,7 +32,17 @@
     .wrap {
       max-width: 720px;
       margin: 0 auto;
-      padding: 40px 20px 56px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .site-header {
+      padding-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    main.wrap {
+      padding-top: 28px;
       display: flex;
       flex-direction: column;
       gap: 28px;
@@ -130,31 +140,60 @@
       font-size: 0.92rem;
       color: var(--muted);
     }
-    footer {
+    .site-footer {
+      padding-top: 28px;
+      padding-bottom: 56px;
+    }
+    .footer-inner {
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding-top: 18px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       font-size: 0.9rem;
       color: var(--muted);
     }
-    footer a {
-      color: var(--cyan);
-      text-decoration: none;
+    .footer-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
-    footer a:hover {
+    .footer-links li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      min-width: 24px;
+      padding: 4px 2px;
+      color: var(--cyan);
       text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    footer a:hover,
+    footer a:focus-visible {
+      text-decoration-thickness: 2px;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <span class="badge">iOS &middot; Android &middot; macOS</span>
+  <header class="wrap site-header">
+    <span class="badge">iOS <span aria-hidden="true">&middot;</span> Android <span aria-hidden="true">&middot;</span> macOS</span>
     <h1>PUCKS <span class="accent">ARENA</span></h1>
     <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
+  </header>
 
+  <main class="wrap">
     <section class="card" aria-label="Beta Waitlist">
       <p style="margin: 0;">
         Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
@@ -180,18 +219,20 @@
         <p>Play solo, pass-and-play, or connect with friends over local Wi-Fi with zero accounts required.</p>
       </div>
     </section>
-
-    <footer>
-      <span>&copy; 2026 Pucks</span>
-      <span>
-        <a href="./privacy.html">Privacy Policy</a>
-        &nbsp;&middot;&nbsp;
-        <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        &nbsp;&middot;&nbsp;
-        <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
-      </span>
-    </footer>
   </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Pucks</span>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="./privacy.html">Privacy Policy</a><span aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a><span aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
   <script>
     (function () {
       var src = new URLSearchParams(window.location.search).get("src");
