@@ -3,197 +3,198 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pucks — Physics Arena Brawler</title>
-  <meta name="description" content="Type any combatants, drop them in a physics arena, watch chaos decide. Coming to iOS, Android, and macOS." />
-  <style>
-    :root {
-      --bg: #070a12;
-      --surface: #0f1624;
-      --border: rgba(0, 229, 255, 0.22);
-      --cyan: #00e5ff;
-      --crimson: #ff3b5c;
-      --text: #f0f6ff;
-      --muted: #9eb0cc;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
-      background-size: 36px 36px;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-    }
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 40px 20px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-    .badge {
-      display: inline-block;
-      align-self: flex-start;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(0, 229, 255, 0.08);
-      color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-    .accent {
-      color: var(--cyan);
-    }
-    .lead {
-      margin: 0;
-      font-size: 1.125rem;
-      color: var(--muted);
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 22px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), #2e7dff);
-      color: #05080f;
-      font-weight: 800;
-      text-decoration: none;
-      letter-spacing: 0.01em;
-    }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 18px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .btn-primary:focus-visible, .btn-secondary:focus-visible, a:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 2px;
-    }
-    .pillars {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-    }
-    .pillar {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .pillar h2 {
-      margin: 0 0 6px;
-      font-size: 0.95rem;
-      color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .pillar p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-    footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    footer a {
-      color: var(--cyan);
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
-    }
-  </style>
+  <title>Pucks Arena — Kinetic Physics Combat</title>
+  <meta name="description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta." />
+  <link rel="canonical" href="https://playpucks.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Pucks Arena — Kinetic Physics Combat" />
+  <meta property="og:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta." />
+  <meta property="og:url" content="https://playpucks.github.io/" />
+  <meta property="og:image" content="https://playpucks.github.io/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pucks Arena — Kinetic Physics Combat" />
+  <meta name="twitter:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta." />
+  <meta name="twitter:image" content="https://playpucks.github.io/assets/og-card.png" />
+  <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <main class="wrap">
-    <span class="badge">iOS &middot; Android &middot; macOS</span>
-    <h1>PUCKS <span class="accent">ARENA</span></h1>
-    <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
+  <main class="page-shell">
+    <section class="hero-split" aria-label="Pucks Arena Hero">
+      <div class="hero-copy">
+        <span class="badge">iOS &middot; Android &middot; macOS</span>
+        <h1 class="hero-title">PUCKS <span class="accent">ARENA</span></h1>
+        <p class="hero-lead">
+          Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.
+        </p>
 
-    <section class="card" aria-label="Beta Waitlist">
-      <p style="margin: 0;">
-        Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
-      </p>
-      <div class="cta-row">
-        <a id="beta-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join Android / iOS Beta</a>
-        <a class="btn-secondary" href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">Watch Clips on YouTube</a>
-        <a class="btn-secondary" href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Follow on Instagram</a>
+        <section class="cta-card" aria-label="Beta Waitlist">
+          <p class="cta-card-copy">
+            Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
+          </p>
+          <div class="cta-primary-wrap">
+            <a id="beta-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join iOS, Android &amp; macOS Beta</a>
+          </div>
+          <div class="cta-secondary-row">
+            <a class="btn-secondary" href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">Watch Clips on YouTube</a>
+            <a class="btn-secondary" href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Follow on Instagram</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="hero-showcase">
+        <div id="replay-frame" class="replay-frame" aria-label="9:16 Gameplay Preview">
+          <video
+            id="arena-video"
+            class="replay-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="./assets/clips/cyber-grid-poster.png"
+            aria-label="Cyber Grid arena gameplay preview"
+          >
+            <source id="arena-src-webm" src="./assets/clips/cyber-grid.webm" type="video/webm" />
+            <source id="arena-src-mp4" src="./assets/clips/cyber-grid.mp4" type="video/mp4" />
+          </video>
+          <img
+            id="arena-poster-img"
+            class="replay-poster-img"
+            src="./assets/clips/cyber-grid-poster.png"
+            alt="Cyber Grid arena static gameplay preview frame"
+          />
+
+          <div class="replay-nameplates" aria-hidden="true">
+            <span id="fighter-p1" class="fighter-tag fighter-tag--p1">TOASTER</span>
+            <span class="fighter-vs">VS</span>
+            <span id="fighter-p2" class="fighter-tag fighter-tag--p2">TAX AUDITOR</span>
+          </div>
+
+          <div class="replay-controls">
+            <button
+              id="toggle-pause-btn"
+              class="replay-ctrl-btn"
+              type="button"
+              aria-label="Pause gameplay preview"
+              aria-pressed="false"
+              title="Pause or play preview"
+            >
+              <svg id="pause-icon" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+              </svg>
+              <svg id="play-icon" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" hidden>
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+            </button>
+            <button
+              id="toggle-motion-btn"
+              class="replay-ctrl-btn"
+              type="button"
+              aria-label="Enable reduced motion static poster"
+              aria-pressed="false"
+              title="Toggle reduced motion"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="M7.5 10h5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="arena-tabs" role="tablist" aria-label="Arena Preview Selector">
+          <button
+            class="arena-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-arena="cyber-grid"
+            data-label="Cyber Grid"
+            data-p1="TOASTER"
+            data-p2="TAX AUDITOR"
+            data-webm="./assets/clips/cyber-grid.webm"
+            data-mp4="./assets/clips/cyber-grid.mp4"
+            data-poster="./assets/clips/cyber-grid-poster.png"
+          >Cyber Grid</button>
+          <button
+            class="arena-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-arena="pinball-bumpers"
+            data-label="Pinball Bumpers"
+            data-p1="ROOMBA"
+            data-p2="PINEAPPLE"
+            data-webm="./assets/clips/pinball-bumpers.webm"
+            data-mp4="./assets/clips/pinball-bumpers.mp4"
+            data-poster="./assets/clips/pinball-bumpers-poster.png"
+          >Pinball Bumpers</button>
+          <button
+            class="arena-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-arena="saw-pit"
+            data-label="Saw Pit"
+            data-p1="CHAINSAW"
+            data-p2="RUBBER DUCK"
+            data-webm="./assets/clips/saw-pit.webm"
+            data-mp4="./assets/clips/saw-pit.mp4"
+            data-poster="./assets/clips/saw-pit-poster.png"
+          >Saw Pit</button>
+          <button
+            class="arena-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-arena="magma-vents"
+            data-label="Magma Vents"
+            data-p1="ESPRESSO"
+            data-p2="SNOWMAN"
+            data-webm="./assets/clips/magma-vents.webm"
+            data-mp4="./assets/clips/magma-vents.mp4"
+            data-poster="./assets/clips/magma-vents-poster.png"
+          >Magma Vents</button>
+        </div>
       </div>
     </section>
 
-    <section class="pillars" aria-label="Highlights">
-      <div class="pillar">
+    <section class="features-grid" aria-label="Key Features">
+      <article class="feature-card">
         <h2>Prompt Forge</h2>
         <p>Turn any two names, objects, or inside jokes into armed physics pucks with deterministic stats.</p>
-      </div>
-      <div class="pillar">
+      </article>
+      <article class="feature-card">
         <h2>7 Arenas</h2>
         <p>Battle across Cyber Grid, Pinball Bumpers, Saw Pit, Magma Vents, Gravity Tumbler, and more.</p>
-      </div>
-      <div class="pillar">
+      </article>
+      <article class="feature-card">
         <h2>Local LAN Party</h2>
         <p>Play solo, pass-and-play, or connect with friends over local Wi-Fi with zero accounts required.</p>
-      </div>
+      </article>
     </section>
 
-    <footer>
+    <footer class="site-footer">
       <span>&copy; 2026 Pucks</span>
-      <span>
+      <nav class="footer-nav" aria-label="Footer Links">
         <a href="./privacy.html">Privacy Policy</a>
-        &nbsp;&middot;&nbsp;
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        &nbsp;&middot;&nbsp;
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
-      </span>
+      </nav>
     </footer>
   </main>
+
   <script>
     (function () {
+      // Preserve ?src= referral forwarding to Tally.so waitlist
       var src = new URLSearchParams(window.location.search).get("src");
       var cta = document.getElementById("beta-cta");
       if (src && src.trim() && cta) {
@@ -201,6 +202,115 @@
         url.searchParams.set("src", src.trim());
         cta.href = url.toString();
       }
+
+      var frame = document.getElementById("replay-frame");
+      var video = document.getElementById("arena-video");
+      var srcWebm = document.getElementById("arena-src-webm");
+      var srcMp4 = document.getElementById("arena-src-mp4");
+      var posterImg = document.getElementById("arena-poster-img");
+      var p1El = document.getElementById("fighter-p1");
+      var p2El = document.getElementById("fighter-p2");
+      var pauseBtn = document.getElementById("toggle-pause-btn");
+      var pauseIcon = document.getElementById("pause-icon");
+      var playIcon = document.getElementById("play-icon");
+      var motionBtn = document.getElementById("toggle-motion-btn");
+      var tabs = Array.prototype.slice.call(document.querySelectorAll(".arena-tab"));
+
+      var motionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      var reducedMotion = Boolean(motionQuery && motionQuery.matches);
+      var userPaused = false;
+
+      function syncPlaybackUI() {
+        var shouldPause = reducedMotion || userPaused;
+        frame.classList.toggle("is-reduced-motion", reducedMotion);
+        motionBtn.setAttribute("aria-pressed", String(reducedMotion));
+        motionBtn.setAttribute(
+          "aria-label",
+          reducedMotion ? "Disable reduced motion and play preview" : "Enable reduced motion static poster"
+        );
+        pauseBtn.setAttribute("aria-pressed", String(shouldPause));
+        pauseBtn.setAttribute("aria-label", shouldPause ? "Play gameplay preview" : "Pause gameplay preview");
+        pauseIcon.hidden = shouldPause;
+        playIcon.hidden = !shouldPause;
+
+        if (shouldPause) {
+          video.pause();
+        } else {
+          video.muted = true;
+          var p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {});
+          }
+        }
+      }
+
+      function selectArena(tab) {
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", String(t === tab));
+        });
+
+        var label = tab.getAttribute("data-label") || "Arena";
+        var webm = tab.getAttribute("data-webm");
+        var mp4 = tab.getAttribute("data-mp4");
+        var poster = tab.getAttribute("data-poster");
+
+        p1El.textContent = tab.getAttribute("data-p1") || "";
+        p2El.textContent = tab.getAttribute("data-p2") || "";
+        video.setAttribute("aria-label", label + " arena gameplay preview");
+        video.setAttribute("poster", poster);
+        posterImg.setAttribute("src", poster);
+        posterImg.setAttribute("alt", label + " arena static gameplay preview frame");
+
+        srcWebm.setAttribute("src", webm);
+        srcMp4.setAttribute("src", mp4);
+        video.load();
+        syncPlaybackUI();
+      }
+
+      pauseBtn.addEventListener("click", function () {
+        if (reducedMotion) {
+          reducedMotion = false;
+          userPaused = false;
+        } else {
+          userPaused = !userPaused;
+        }
+        syncPlaybackUI();
+      });
+
+      motionBtn.addEventListener("click", function () {
+        reducedMotion = !reducedMotion;
+        if (!reducedMotion) {
+          userPaused = false;
+        }
+        syncPlaybackUI();
+      });
+
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function () {
+          selectArena(tab);
+        });
+        tab.addEventListener("keydown", function (e) {
+          var nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            selectArena(tabs[nextIdx]);
+          }
+        });
+      });
+
+      if (motionQuery && typeof motionQuery.addEventListener === "function") {
+        motionQuery.addEventListener("change", function (e) {
+          reducedMotion = e.matches;
+          syncPlaybackUI();
+        });
+      }
+
+      syncPlaybackUI();
     })();
   </script>
 </body>
