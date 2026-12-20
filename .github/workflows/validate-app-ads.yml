@@ -1,0 +1,35 @@
+name: Validate app-ads.txt
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-app-ads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate app-ads.txt
+        run: |
+          set -euo pipefail
+          APP_ADS_FILE="app-ads.txt"
+
+          if [ ! -f "${APP_ADS_FILE}" ]; then
+            echo "::error::${APP_ADS_FILE} is missing."
+            exit 1
+          fi
+
+          if grep -q "pub-XXXX" "${APP_ADS_FILE}"; then
+            echo "::error::${APP_ADS_FILE} still contains placeholder pub-XXXX."
+            exit 1
+          fi
+
+          if ! tr -d '\r' < "${APP_ADS_FILE}" | grep -Eq '^google\.com, pub-[0-9]{16}, DIRECT, f08c47fec0942fa0$'; then
+            echo "::error::${APP_ADS_FILE} must contain a line matching 'google.com, pub-[0-9]{16}, DIRECT, f08c47fec0942fa0'."
+            exit 1
+          fi
