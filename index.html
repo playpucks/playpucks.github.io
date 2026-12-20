@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pucks — Physics Arena Brawler</title>
   <meta name="description" content="Type any combatants, drop them in a physics arena, watch chaos decide. Coming to iOS, Android, and macOS." />
+  <script defer data-domain="playpucks.github.io" src="https://plausible.io/js/script.js"></script>
+  <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
   <style>
     :root {
       --bg: #070a12;
@@ -194,12 +196,82 @@
   </main>
   <script>
     (function () {
-      var src = new URLSearchParams(window.location.search).get("src");
+      var KEYS = ["src", "utm_source", "utm_medium", "utm_campaign", "utm_content", "ref"];
+      var STORAGE_KEY = "pucks_attribution";
+
+      function readStored() {
+        try {
+          var raw = window.sessionStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return {};
+          var result = {};
+          for (var i = 0; i < KEYS.length; i++) {
+            var key = KEYS[i];
+            if (typeof parsed[key] === "string" && parsed[key].trim()) {
+              result[key] = parsed[key].trim();
+            }
+          }
+          return result;
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writeStored(data) {
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var incoming = {};
+      var hasIncoming = false;
+      for (var i = 0; i < KEYS.length; i++) {
+        var key = KEYS[i];
+        var value = params.get(key);
+        if (value && value.trim()) {
+          incoming[key] = value.trim();
+          hasIncoming = true;
+        }
+      }
+
+      var attribution = hasIncoming ? incoming : readStored();
+
+      if (Object.keys(attribution).length === 0 && document.referrer) {
+        try {
+          var refHost = new URL(document.referrer).hostname.trim().toLowerCase();
+          if (refHost && refHost !== window.location.hostname.toLowerCase()) {
+            attribution.ref = refHost;
+          }
+        } catch (e) {}
+      }
+
+      if (Object.keys(attribution).length > 0) {
+        writeStored(attribution);
+      }
+
       var cta = document.getElementById("beta-cta");
-      if (src && src.trim() && cta) {
-        var url = new URL(cta.href);
-        url.searchParams.set("src", src.trim());
-        cta.href = url.toString();
+      if (cta) {
+        if (Object.keys(attribution).length > 0) {
+          var url = new URL(cta.href);
+          for (var j = 0; j < KEYS.length; j++) {
+            var k = KEYS[j];
+            if (attribution[k]) {
+              url.searchParams.set(k, attribution[k]);
+            }
+          }
+          cta.href = url.toString();
+        }
+        cta.addEventListener("click", function () {
+          if (typeof window.plausible === "function") {
+            if (Object.keys(attribution).length > 0) {
+              window.plausible("beta_cta_click", { props: attribution });
+            } else {
+              window.plausible("beta_cta_click");
+            }
+          }
+        });
       }
     })();
   </script>
