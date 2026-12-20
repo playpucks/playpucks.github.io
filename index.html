@@ -147,6 +147,109 @@
     footer a:hover {
       text-decoration: underline;
     }
+    .challenge-card {
+      border-color: rgba(48, 209, 88, 0.45);
+      background: linear-gradient(180deg, rgba(15, 22, 36, 0.98), rgba(10, 17, 29, 0.98));
+    }
+    .challenge-card.challenge-error {
+      border-color: rgba(255, 59, 92, 0.45);
+    }
+    .challenge-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.4);
+      color: #30d158;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .challenge-card.challenge-error .challenge-badge {
+      background: rgba(255, 59, 92, 0.14);
+      border-color: rgba(255, 59, 92, 0.4);
+      color: var(--crimson);
+    }
+    .challenge-title {
+      margin: 12px 0 6px;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .challenge-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .meta-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .roster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .fighter-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .fighter-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--cyan);
+    }
+    .fighter-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .fighter-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .fighter-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .btn-copy {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .copy-feedback {
+      margin: 10px 0 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #30d158;
+    }
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -154,6 +257,19 @@
     <span class="badge">iOS &middot; Android &middot; macOS</span>
     <h1>PUCKS <span class="accent">ARENA</span></h1>
     <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
+
+    <section id="challenge-card" class="card challenge-card" aria-label="Challenge Matchup Preview" hidden>
+      <span id="challenge-badge" class="challenge-badge">Challenge Invite</span>
+      <h2 id="challenge-title" class="challenge-title"></h2>
+      <p id="challenge-subtitle" class="lead" style="font-size: 0.98rem;"></p>
+      <div id="challenge-meta" class="challenge-meta"></div>
+      <ul id="challenge-roster" class="roster-list"></ul>
+      <div id="challenge-actions" class="cta-row">
+        <a id="challenge-install-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Get Pucks to Accept Challenge</a>
+        <button id="copy-vs1-btn" type="button" class="btn-secondary btn-copy">Copy VS1: Code</button>
+      </div>
+      <p id="copy-vs1-status" class="copy-feedback" role="status" aria-live="polite" hidden></p>
+    </section>
 
     <section class="card" aria-label="Beta Waitlist">
       <p style="margin: 0;">
@@ -194,12 +310,205 @@
   </main>
   <script>
     (function () {
-      var src = new URLSearchParams(window.location.search).get("src");
+      var MAX_PAYLOAD_BYTES = 32768;
+      var MAX_FIGHTERS = 8;
+      var params = new URLSearchParams(window.location.search);
+      var src = params.get("src");
+      var rawVs = params.get("vs");
       var cta = document.getElementById("beta-cta");
-      if (src && src.trim() && cta) {
-        var url = new URL(cta.href);
-        url.searchParams.set("src", src.trim());
-        cta.href = url.toString();
+      var challengeInstallCta = document.getElementById("challenge-install-cta");
+
+      function applySrc(anchor, srcValue) {
+        if (!anchor || !srcValue || !srcValue.trim()) return;
+        try {
+          var url = new URL(anchor.href);
+          url.searchParams.set("src", srcValue.trim());
+          anchor.href = url.toString();
+        } catch (_) {}
+      }
+
+      if (src && src.trim()) {
+        applySrc(cta, src);
+        applySrc(challengeInstallCta, src);
+      } else if (rawVs && rawVs.trim()) {
+        applySrc(cta, "vs_challenge");
+        applySrc(challengeInstallCta, "vs_challenge");
+      }
+
+      if (rawVs === null) {
+        return;
+      }
+
+      var card = document.getElementById("challenge-card");
+      var badge = document.getElementById("challenge-badge");
+      var titleEl = document.getElementById("challenge-title");
+      var subtitleEl = document.getElementById("challenge-subtitle");
+      var metaEl = document.getElementById("challenge-meta");
+      var rosterEl = document.getElementById("challenge-roster");
+      var actionsEl = document.getElementById("challenge-actions");
+      var copyBtn = document.getElementById("copy-vs1-btn");
+      var copyStatus = document.getElementById("copy-vs1-status");
+
+      function showInvalidChallenge(message) {
+        if (!card) return;
+        card.hidden = false;
+        card.classList.add("challenge-error");
+        badge.textContent = "Invalid Challenge Link";
+        titleEl.textContent = "Could not load this challenge";
+        subtitleEl.textContent = message;
+        metaEl.textContent = "";
+        rosterEl.textContent = "";
+        if (actionsEl) actionsEl.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+      }
+
+      function decodeBase64UrlToBytes(input) {
+        var cleaned = input.trim();
+        if (cleaned.indexOf("VS1:") === 0) {
+          cleaned = cleaned.slice(4);
+        }
+        if (!cleaned || cleaned.length > MAX_PAYLOAD_BYTES) {
+          return null;
+        }
+        var std = cleaned.replace(/-/g, "+").replace(/_/g, "/");
+        var rem = std.length % 4;
+        if (rem === 1) return null;
+        if (rem > 0) {
+          std += "====".slice(rem);
+        }
+        var binary = atob(std);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return { bytes: bytes, stdBase64: std };
+      }
+
+      function parseChallenge(raw) {
+        if (typeof raw !== "string") return null;
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.length > MAX_PAYLOAD_BYTES) return null;
+        var byteLen = new TextEncoder().encode(trimmed).length;
+        if (byteLen > MAX_PAYLOAD_BYTES) return null;
+
+        var decoded = decodeBase64UrlToBytes(trimmed);
+        if (!decoded) return null;
+
+        var jsonText = new TextDecoder("utf-8", { fatal: true }).decode(decoded.bytes);
+        var packet = JSON.parse(jsonText);
+        if (!packet || typeof packet !== "object") return null;
+        if (typeof packet.hostName !== "string" || !packet.hostName.trim() || packet.hostName.length > 64) return null;
+        if (typeof packet.mode !== "string" || !packet.mode.trim() || packet.mode.length > 64) return null;
+        if (typeof packet.layout !== "string" || !packet.layout.trim() || packet.layout.length > 64) return null;
+        if (!Array.isArray(packet.hostFighters) || packet.hostFighters.length === 0 || packet.hostFighters.length > MAX_FIGHTERS) {
+          return null;
+        }
+
+        var fighters = [];
+        for (var i = 0; i < packet.hostFighters.length; i++) {
+          var f = packet.hostFighters[i];
+          if (!f || typeof f !== "object") return null;
+          if (typeof f.displayName !== "string" || !f.displayName.trim() || f.displayName.length > 64) return null;
+          var archetype = typeof f.archetypeClass === "string" && f.archetypeClass.length <= 64 ? f.archetypeClass : "";
+          var colorHex = typeof f.colorHex === "string" && /^#[0-9a-fA-F]{6}$/.test(f.colorHex) ? f.colorHex : "#00e5ff";
+          var hp = typeof f.maxHP === "number" && Number.isFinite(f.maxHP) && f.maxHP > 0 && f.maxHP <= 500 ? Math.round(f.maxHP) : null;
+          var power = typeof f.powerScore === "number" && Number.isFinite(f.powerScore) ? Math.round(f.powerScore) : null;
+          fighters.push({
+            displayName: f.displayName,
+            archetypeClass: archetype,
+            colorHex: colorHex,
+            hp: hp,
+            power: power
+          });
+        }
+
+        return {
+          hostName: packet.hostName,
+          mode: packet.mode,
+          layout: packet.layout,
+          fighters: fighters,
+          vs1Code: "VS1:" + decoded.stdBase64
+        };
+      }
+
+      try {
+        var challenge = parseChallenge(rawVs);
+        if (!challenge) {
+          showInvalidChallenge("This challenge link appears corrupted or oversized. You can still join the Pucks beta below.");
+          return;
+        }
+
+        card.hidden = false;
+        card.classList.remove("challenge-error");
+        badge.textContent = "Challenge Invite";
+        titleEl.textContent = challenge.hostName + " challenged you to a Pucks battle!";
+        subtitleEl.textContent = "Install Pucks to accept directly, or copy the VS1: code below to paste inside the Versus tab.";
+
+        metaEl.textContent = "";
+        var modePill = document.createElement("span");
+        modePill.className = "meta-pill";
+        modePill.textContent = "MODE: " + challenge.mode;
+        metaEl.appendChild(modePill);
+
+        var layoutPill = document.createElement("span");
+        layoutPill.className = "meta-pill";
+        layoutPill.textContent = "ARENA: " + challenge.layout;
+        metaEl.appendChild(layoutPill);
+
+        rosterEl.textContent = "";
+        for (var j = 0; j < challenge.fighters.length; j++) {
+          var fighter = challenge.fighters[j];
+          var li = document.createElement("li");
+          li.className = "fighter-item";
+
+          var dot = document.createElement("span");
+          dot.className = "fighter-dot";
+          dot.style.backgroundColor = fighter.colorHex;
+          li.appendChild(dot);
+
+          var info = document.createElement("div");
+          info.className = "fighter-info";
+
+          var nameSpan = document.createElement("span");
+          nameSpan.className = "fighter-name";
+          nameSpan.textContent = fighter.displayName;
+          info.appendChild(nameSpan);
+
+          var parts = [];
+          if (fighter.archetypeClass) parts.push(fighter.archetypeClass);
+          if (fighter.hp !== null) parts.push("HP " + fighter.hp);
+          if (fighter.power !== null) parts.push("PWR " + fighter.power);
+          if (parts.length > 0) {
+            var subSpan = document.createElement("span");
+            subSpan.className = "fighter-sub";
+            subSpan.textContent = parts.join(" · ");
+            info.appendChild(subSpan);
+          }
+
+          li.appendChild(info);
+          rosterEl.appendChild(li);
+        }
+
+        if (copyBtn) {
+          copyBtn.hidden = false;
+          copyBtn.addEventListener("click", function () {
+            var codeToCopy = challenge.vs1Code;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(codeToCopy).then(function () {
+                copyStatus.textContent = "Copied VS1: code! Paste it in the Versus tab in Pucks.";
+                copyStatus.hidden = false;
+              }).catch(function () {
+                copyStatus.textContent = "Could not access clipboard automatically.";
+                copyStatus.hidden = false;
+              });
+            } else {
+              copyStatus.textContent = "Clipboard API unavailable in this browser.";
+              copyStatus.hidden = false;
+            }
+          });
+        }
+      } catch (_) {
+        showInvalidChallenge("This challenge link could not be decoded safely. You can still join the Pucks beta below.");
       }
     })();
   </script>
