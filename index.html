@@ -142,10 +142,20 @@
       color: var(--muted);
     }
     .footer-links {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px 8px;
+      row-gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .footer-links li {
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links .sep {
+      margin: 0 0.45em;
     }
     footer a {
       display: inline-flex;
@@ -198,13 +208,13 @@
 
     <footer>
       <span>&copy; 2026 Pucks</span>
-      <span class="footer-links">
-        <a href="./privacy.html">Privacy Policy</a>
-        <span aria-hidden="true">&middot;</span>
-        <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        <span aria-hidden="true">&middot;</span>
-        <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
-      </span>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="./privacy.html">Privacy Policy</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </nav>
     </footer>
   </main>
   <script>
