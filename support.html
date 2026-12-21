@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support &amp; FAQ — Pucks</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1624;
+      --border: rgba(0, 229, 255, 0.2);
+      --accent: #00e5ff;
+      --text: #eef4ff;
+      --muted: #a6b7d1;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fc;
+        --surface: #ffffff;
+        --border: rgba(15, 23, 42, 0.14);
+        --accent: #0066cc;
+        --text: #0f172a;
+        --muted: #475569;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    h2 { margin: 24px 0 8px; font-size: 1.15rem; color: var(--accent); }
+    p, li { color: var(--muted); }
+    a { color: var(--accent); }
+    .meta {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./index.html">&larr; Back to Pucks</a>
+    <h1>Support &amp; FAQ</h1>
+    <p class="meta"><strong>App:</strong> Pucks &nbsp;&middot;&nbsp; <strong>Platforms:</strong> iOS, Android &amp; macOS &nbsp;&middot;&nbsp; <strong>Contact:</strong> <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></p>
+
+    <h2>1. Pucks Pro Purchase &amp; Restore</h2>
+    <p>
+      Pucks Pro is a one-time unlock with no recurring subscription. If you reinstalled the app or switched devices on the same store account:
+    </p>
+    <ul>
+      <li>Open the <strong>Career &amp; Settings</strong> tab and tap <strong>Restore Purchases</strong>.</li>
+      <li>Make sure you are signed into the same Apple ID (App Store) or Google account (Google Play) used for the original purchase.</li>
+      <li>Purchases are tied to the store platform where they were bought (App Store on iOS/macOS, Google Play on Android).</li>
+    </ul>
+
+    <h2>2. Local Wi-Fi LAN Party Discovery</h2>
+    <p>
+      LAN Party connects players on the same local Wi-Fi network using Bonjour / Network Service Discovery (<code>_pucks._tcp</code>) with no account required. If a room does not appear:
+    </p>
+    <ul>
+      <li>Confirm every device is connected to the exact same Wi-Fi network (and not cellular data or a guest network with client isolation enabled).</li>
+      <li>On iOS, allow Local Network access under <strong>Settings &rarr; Privacy &amp; Security &rarr; Local Network &rarr; Pucks</strong>.</li>
+      <li>If your router blocks local multicast discovery, you can still share fighters directly using <code>VS1:</code> challenge codes in the <strong>Versus</strong> tab.</li>
+    </ul>
+
+    <h2>3. Replay Clip Export &amp; Clean Exports</h2>
+    <p>
+      After a match, you can export a 9:16 vertical replay clip directly from the post-match overlay:
+    </p>
+    <ul>
+      <li><strong>Clean (watermark-free) exports</strong> are unlocked permanently with Pucks Pro, or per-clip using Clean Export Credits earned from rewarded ads on mobile.</li>
+      <li>If saving a clip fails, check that Pucks has permission to save videos to Photos / Media in your device settings and that you have sufficient free storage.</li>
+    </ul>
+
+    <h2>4. Report a Bug &amp; Contact Support</h2>
+    <p>
+      Need help or spotted a bug? Email us directly using our <a href="mailto:playpucks@gmail.com?subject=Pucks%20Bug%20Report&amp;body=Platform%20(iOS%2FAndroid%2FmacOS)%3A%20%0AApp%20Version%3A%20%0AOS%20Version%3A%20%0APucks%20Pro%3A%20Yes%2FNo%0A%0AWhat%20happened%3A%20">direct bug report email</a> or write to <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a> with your platform, app version, OS version, and a brief description of the issue.
+    </p>
+    <p>
+      On versions of Pucks that include the in-app support menu under <strong>Career &amp; Settings</strong>, you can also tap <strong>Report a Bug</strong> to start an email prefilled with your platform, app version, build number, OS version, and Pro status.
+    </p>
+    <p>
+      Looking for privacy details? Read our <a href="./privacy.html">Privacy Policy</a>.
+    </p>
+  </main>
+</body>
+</html>
