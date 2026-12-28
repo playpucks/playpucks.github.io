@@ -640,7 +640,7 @@
         document.body.appendChild(ta);
         ta.select();
         try {
-          document.execCommand("copy");
+          if (!document.execCommand("copy")) throw new Error("Copy unavailable");
           onDone();
         } catch (_) {
           copyFeedback.textContent = "Select the code box above and copy manually.";
@@ -648,7 +648,35 @@
         document.body.removeChild(ta);
       }
 
-      function init() {
+      // EC2 is an unpadded base64url binary envelope. Preserve the code byte
+      // for byte. Only preview its metadata, the game validates the fighter.
+      async function readPhysics2Preview(encoded) {
+        if (!/^[A-Za-z0-9_-]{1,2731}$/.test(encoded)) throw new Error("Invalid EC2");
+        var binary = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
+        var bytes = Uint8Array.from(binary, function (c) { return c.charCodeAt(0); });
+        if (bytes.length <= 20 || bytes.length > 2048 || bytes[0] !== 11) throw new Error("Invalid version or length");
+        var body = bytes.subarray(0, bytes.length - 8);
+        var digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
+        for (var i = 0; i < 8; i++) {
+          if (digest[i] !== bytes[body.length + i]) throw new Error("Invalid checksum");
+        }
+        var offset = 1;
+        function readText(maxBytes) {
+          var length = body[offset++];
+          if (!length || length > maxBytes || offset + length > body.length) throw new Error("Invalid text length");
+          var text = new TextDecoder("utf-8", { fatal: true }).decode(body.subarray(offset, offset + length));
+          offset += length;
+          if (!text.trim()) throw new Error("Empty text");
+          return text;
+        }
+        var result = { name: readText(32), lore: readText(120) };
+        if (offset + 8 >= body.length) throw new Error("Missing fighter");
+        return result;
+      }
+
+      var requestNumber = 0;
+      async function init() {
+        var current = ++requestNumber;
         resetView();
         var parsed = parseFragment(window.location.hash);
         if (!parsed) {
@@ -668,6 +696,25 @@
         try {
           var prefix = parsed.prefix;
           var b64 = parsed.code.slice(prefix.length);
+          if (prefix === "EC2:") {
+            var preview = await readPhysics2Preview(b64);
+            if (current !== requestNumber) return;
+            badge.textContent = "PHYSICS 2";
+            badge.className = "badge ec";
+            headline.textContent = preview.name;
+            subtitle.textContent = preview.lore;
+            activeRawCode = parsed.code;
+            codeBox.textContent = parsed.code;
+            codeSection.classList.remove("hidden");
+            copyBtn.textContent = "Copy EC2 code";
+            copyBtn.classList.remove("hidden");
+            setSteps([
+              "Copy the EC2 fighter code above.",
+              "In a compatible Pucks build, enable Developer Mode and open Physics 2.0 Lab.",
+              "Paste the code and choose Import. The game checks the fighter before loading it."
+            ]);
+            return;
+          }
           var decoded = decodeBase64Utf8(b64);
           if (!decoded) {
             throw new Error("Invalid base64");
@@ -687,6 +734,7 @@
             renderEC(prefix, canonicalCode, data);
           }
         } catch (_) {
+          if (current !== requestNumber) return;
           showError(
             "Could Not Decode Share Link",
             "The shared " + (parsed.kind === "vs" ? "VS1: challenge" : parsed.prefix + " fighter DNA") + " payload could not be decoded. Make sure the full link was copied."
