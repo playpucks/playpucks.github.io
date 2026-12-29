@@ -3,36 +3,60 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Pucks — Physics Arena Brawler</title>
   <meta name="description" content="Type any combatants, drop them in a physics arena, watch chaos decide. Coming to iOS, Android, and macOS." />
+  <link rel="canonical" href="https://playpucks.github.io/" />
+  <meta property="og:title" content="Pucks Arena — Physics Arena Brawler" />
+  <meta property="og:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta waitlist." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://playpucks.github.io/" />
+  <meta property="og:image" content="https://playpucks.github.io/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pucks Arena physics battle preview showing neon cyan and crimson pucks colliding in the Cyber Grid arena" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pucks Arena — Physics Arena Brawler" />
+  <meta name="twitter:description" content="Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide. Join the iOS, Android, and macOS beta waitlist." />
+  <meta name="twitter:image" content="https://playpucks.github.io/assets/og-preview.png" />
+  <link rel="stylesheet" href="./styles.css" />
   <style>
     :root {
       --bg: #070a12;
       --surface: #0f1624;
       --border: rgba(0, 229, 255, 0.22);
+      --accent: #00e5ff;
       --cyan: #00e5ff;
       --crimson: #ff3b5c;
+      --green: #30d158;
       --text: #f0f6ff;
       --muted: #9eb0cc;
+      --focus-ring: #00e5ff;
+      --btn-secondary-border: #6c7f99;
     }
-    * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
       min-height: 100%;
       background-color: var(--bg);
       background-image:
         linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
       background-size: 36px 36px;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55;
     }
     .wrap {
-      max-width: 720px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 40px 20px 56px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .site-header {
+      padding-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    main.wrap {
+      padding-top: 22px;
       display: flex;
       flex-direction: column;
       gap: 28px;
@@ -45,7 +69,7 @@
       border: 1px solid var(--border);
       background: rgba(0, 229, 255, 0.08);
       color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -53,8 +77,8 @@
     }
     h1 {
       margin: 0;
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
-      line-height: 1.1;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      line-height: 1.08;
       letter-spacing: -0.02em;
     }
     .accent {
@@ -62,53 +86,303 @@
     }
     .lead {
       margin: 0;
-      font-size: 1.125rem;
+      font-size: 1.08rem;
       color: var(--muted);
+      max-width: 64ch;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "media"
+        "waitlist";
+      gap: 22px;
+      align-items: start;
+    }
+    .hero-waitlist {
+      grid-area: waitlist;
+      min-width: 0;
+    }
+    .hero-media {
+      grid-area: media;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .preview-frame {
+      position: relative;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #05080f;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 229, 255, 0.08);
+    }
+    .preview-video,
+    .preview-poster {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .preview-poster {
+      display: none;
+    }
+    .hero-media.is-reduced-motion .preview-video {
+      display: none;
+    }
+    .hero-media.is-reduced-motion .preview-poster {
+      display: block;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .preview-video {
+        display: none;
+      }
+      .preview-poster {
+        display: block;
+      }
+    }
+    .arena-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 300px;
+    }
+    .arena-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .arena-tab,
+    .arena-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      min-width: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--btn-secondary-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+    .arena-tab:hover,
+    .arena-toggle:hover {
+      border-color: var(--cyan);
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .arena-tab[aria-selected="true"] {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--cyan);
+    }
+    .preview-caption {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    @media (min-width: 768px) {
+      .wrap {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .site-header {
+        padding-top: 40px;
+      }
+      .hero {
+        grid-template-columns: minmax(0, 1.3fr) minmax(240px, 290px);
+        grid-template-areas: "waitlist media";
+        gap: 24px 32px;
+      }
+      .hero-media {
+        position: sticky;
+        top: 24px;
+      }
+      .preview-frame {
+        max-width: 270px;
+      }
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .waitlist-header {
+      margin-bottom: 14px;
+    }
+    .waitlist-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .waitlist-header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .tally-wrap {
+      min-height: 220px;
+      padding: 14px 16px 4px;
+      border-radius: 12px;
+      background: rgba(240, 246, 255, 0.96);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      overflow: hidden;
+    }
+    .tally-wrap iframe {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+    }
+    .embed-note {
+      margin: 4px 0 10px;
+      font-size: 0.85rem;
+      color: #1e293b;
+    }
+    .fallback-note {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 229, 255, 0.08);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .hero-waitlist.is-fallback .btn-fallback {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--cyan), #2e7dff);
+      color: #05080f;
+      font-weight: 800;
     }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 22px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), #2e7dff);
-      color: #05080f;
-      font-weight: 800;
-      text-decoration: none;
-      letter-spacing: 0.01em;
+    .btn-fallback {
+      border-color: var(--btn-secondary-border);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--cyan);
     }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 13px 18px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.04);
+    .challenge-card {
+      border-color: rgba(48, 209, 88, 0.45);
+      background: linear-gradient(180deg, rgba(15, 22, 36, 0.98), rgba(10, 17, 29, 0.98));
+    }
+    .challenge-card.challenge-error {
+      border-color: rgba(255, 59, 92, 0.45);
+    }
+    .challenge-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.4);
+      color: var(--green);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .challenge-card.challenge-error .challenge-badge {
+      background: rgba(255, 59, 92, 0.14);
+      border-color: rgba(255, 59, 92, 0.4);
+      color: var(--crimson);
+    }
+    .challenge-title {
+      margin: 12px 0 6px;
+      font-size: 1.4rem;
+      line-height: 1.25;
       color: var(--text);
-      font-weight: 600;
-      text-decoration: none;
+      overflow-wrap: break-word;
     }
-    .btn-primary:focus-visible, .btn-secondary:focus-visible, a:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 2px;
+    .challenge-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .meta-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .roster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .fighter-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .fighter-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--cyan);
+    }
+    .fighter-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .fighter-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+    .fighter-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .copy-feedback {
+      margin: 10px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--green);
     }
     .pillars {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
     }
     .pillar {
@@ -121,7 +395,7 @@
       margin: 0 0 6px;
       font-size: 0.95rem;
       color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--font-mono);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -130,40 +404,98 @@
       font-size: 0.92rem;
       color: var(--muted);
     }
-    footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    footer a {
-      color: var(--cyan);
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
+    .footer-inner {
+      border-top-color: rgba(255, 255, 255, 0.1);
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <span class="badge">iOS &middot; Android &middot; macOS</span>
+  <header class="wrap site-header">
+    <span class="badge">iOS <span aria-hidden="true">&middot;</span> Android <span aria-hidden="true">&middot;</span> macOS</span>
     <h1>PUCKS <span class="accent">ARENA</span></h1>
     <p class="lead">Type any combatants, drop them into a kinetic physics arena, and watch the chaos decide.</p>
+  </header>
 
-    <section class="card" aria-label="Beta Waitlist">
-      <p style="margin: 0;">
-        Forge absurd matchups from any prompt, flick your fighter in God Hand or same-room Wi-Fi Party, and export 9:16 replay clips.
-      </p>
-      <div class="cta-row">
-        <a id="beta-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer">Join Android / iOS Beta</a>
-        <a class="btn-secondary" href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">Watch Clips on YouTube</a>
-        <a class="btn-secondary" href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Follow on Instagram</a>
+  <main class="wrap">
+    <section id="challenge-card" class="card challenge-card" aria-label="Challenge Matchup Preview" hidden>
+      <span id="challenge-badge" class="challenge-badge">Challenge Invite</span>
+      <h2 id="challenge-title" class="challenge-title">Challenge Preview</h2>
+      <p id="challenge-subtitle" class="lead" style="font-size: 0.98rem;"></p>
+      <div id="challenge-meta" class="challenge-meta"></div>
+      <ul id="challenge-roster" class="roster-list"></ul>
+      <div id="challenge-actions" class="cta-row">
+        <a id="challenge-install-cta" class="btn-primary" href="https://tally.so/r/X5GLd4" rel="noopener noreferrer" referrerpolicy="no-referrer">Get Pucks to Accept Challenge</a>
+        <button id="copy-vs1-btn" type="button" class="btn-secondary">Copy VS1: Code</button>
       </div>
+      <p id="copy-vs1-status" class="copy-feedback" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="hero" aria-label="Beta Waitlist and Gameplay Preview">
+      <section id="waitlist-card" class="card hero-waitlist" aria-label="Beta Waitlist">
+        <div class="waitlist-header">
+          <h2>Join the Early Access Waitlist</h2>
+          <p>Forge absurd matchups from any prompt, flick your fighter in God Hand or Wi-Fi Party, and export 9:16 replay clips.</p>
+        </div>
+        <div class="tally-wrap">
+          <iframe
+            id="tally-embed"
+            data-tally-src="https://tally.so/embed/X5GLd4?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+            width="100%"
+            height="260"
+            frameborder="0"
+            marginheight="0"
+            marginwidth="0"
+            title="Pucks Arena Early Access Waitlist">
+          </iframe>
+          <noscript>
+            <p class="embed-note">JavaScript is disabled. Use the direct waitlist button below to sign up.</p>
+          </noscript>
+        </div>
+        <p id="tally-fallback-note" class="fallback-note" role="status" hidden>
+          The inline form script is blocked or unavailable. Use <strong>Open Waitlist Directly</strong> below to sign up with your referral link intact.
+        </p>
+        <div class="cta-row">
+          <a id="beta-cta" class="btn-secondary btn-fallback" href="https://tally.so/r/X5GLd4" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open Waitlist Directly <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn-secondary" href="https://www.youtube.com/@playpucks" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Watch Clips on YouTube</a>
+          <a class="btn-secondary" href="https://www.instagram.com/playpucks/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Follow on Instagram</a>
+        </div>
+      </section>
+
+      <aside id="hero-media" class="hero-media" aria-label="Gameplay Preview">
+        <div class="preview-frame">
+          <video
+            id="gameplay-video"
+            class="preview-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="./assets/clips/cyber-grid-poster.png"
+            width="360"
+            height="640"
+            aria-label="Looping 9:16 Pucks Arena gameplay preview">
+            <source id="gameplay-source-webm" src="./assets/clips/cyber-grid.webm" type="video/webm" />
+            <source id="gameplay-source-mp4" src="./assets/clips/cyber-grid.mp4" type="video/mp4" />
+          </video>
+          <img
+            id="gameplay-poster"
+            class="preview-poster"
+            src="./assets/clips/cyber-grid-poster.png"
+            alt="Pucks Arena 9:16 gameplay preview showing neon pucks colliding in the Cyber Grid arena"
+            width="360"
+            height="640" />
+        </div>
+        <div class="arena-controls">
+          <div class="arena-tabs" role="tablist" aria-label="Showcase arenas">
+            <button type="button" class="arena-tab" role="tab" aria-selected="true" data-arena="cyber-grid">Cyber Grid</button>
+            <button type="button" class="arena-tab" role="tab" aria-selected="false" data-arena="pinball-bumpers">Pinball</button>
+            <button type="button" class="arena-tab" role="tab" aria-selected="false" data-arena="saw-pit">Saw Pit</button>
+            <button type="button" class="arena-tab" role="tab" aria-selected="false" data-arena="magma-vents">Magma</button>
+          </div>
+          <button id="video-toggle" type="button" class="arena-toggle" aria-pressed="false">Pause</button>
+        </div>
+        <p id="preview-caption" class="preview-caption">Cyber Grid <span aria-hidden="true">&middot;</span> 9:16 Physics Replay</p>
+      </aside>
     </section>
 
     <section class="pillars" aria-label="Highlights">
@@ -180,26 +512,638 @@
         <p>Play solo, pass-and-play, or connect with friends over local Wi-Fi with zero accounts required.</p>
       </div>
     </section>
-
-    <footer>
-      <span>&copy; 2026 Pucks</span>
-      <span>
-        <a href="./privacy.html">Privacy Policy</a>
-        &nbsp;&middot;&nbsp;
-        <a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer">YouTube</a>
-        &nbsp;&middot;&nbsp;
-        <a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer">Instagram</a>
-      </span>
-    </footer>
   </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Pucks</span>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="./support.html">Support &amp; FAQ</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="./privacy.html">Privacy Policy</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.youtube.com/@playpucks" rel="noopener noreferrer" referrerpolicy="no-referrer">YouTube</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="https://www.instagram.com/playpucks/" rel="noopener noreferrer" referrerpolicy="no-referrer">Instagram</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
   <script>
     (function () {
-      var src = new URLSearchParams(window.location.search).get("src");
-      var cta = document.getElementById("beta-cta");
-      if (src && src.trim() && cta) {
-        var url = new URL(cta.href);
-        url.searchParams.set("src", src.trim());
-        cta.href = url.toString();
+      /* 1. Capture and immediately scrub ?vs= from query string so private codes never leak */
+      var initialParams = new URLSearchParams(window.location.search);
+      var initialQueryVs = initialParams.get("vs");
+      if (initialQueryVs !== null) {
+        try {
+          var cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("vs");
+          var nextPath = cleanUrl.pathname + (cleanUrl.searchParams.toString() ? "?" + cleanUrl.searchParams.toString() : "") + cleanUrl.hash;
+          window.history.replaceState(null, "", nextPath);
+        } catch (_) {}
+      }
+
+      /* 2. Allowlisted first-party src & UTM/referrer attribution */
+      var KEYS = ["src", "utm_source", "utm_medium", "utm_campaign", "utm_content", "ref"];
+      var STORAGE_KEY = "pucks_attribution";
+      var MAX_CAMPAIGN_LEN = 48;
+      var SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+      var CODE_PREFIX_RE = /^(vs1|ec1|ec2)/i;
+      var BASE64_JSON_RE = /^eyj[a-z0-9_-]{12,}$/i;
+
+      var ALLOWLISTS = {
+        src: {
+          yt: true, yt_short: true, yt_shorts: true, yt_bio: true, youtube: true,
+          ig: true, ig_bio: true, ig_reel: true, ig_reels: true, instagram: true,
+          tiktok: true, reddit: true, x: true, twitter: true, discord: true,
+          github: true, web: true, site: true, app: true, lan_party: true,
+          vs_challenge: true, ios: true, android: true, macos: true,
+          beta: true, press: true, friend: true, qr: true
+        },
+        utm_source: {
+          youtube: true, yt: true, instagram: true, ig: true,
+          tiktok: true, reddit: true, x: true, twitter: true, discord: true,
+          github: true, google: true, apple: true, play: true, appstore: true,
+          web: true, direct: true, newsletter: true, press: true, friend: true
+        },
+        utm_medium: {
+          bio: true, short: true, shorts: true, video: true, reel: true, reels: true,
+          post: true, story: true, comment: true, pinned: true, profile: true,
+          social: true, organic: true, referral: true, link: true, card: true,
+          qr: true, share: true, email: true, beta: true
+        },
+        ref: {
+          ytbio: true, yt_bio: true, yt_short: true, yt_shorts: true, ig_bio: true,
+          youtube: true, instagram: true, tiktok: true, reddit: true, x: true,
+          discord: true, github: true, google: true, duckduckgo: true, bing: true,
+          hackernews: true, google_play: true, app_store: true,
+          web: true, beta: true, press: true, friend: true
+        }
+      };
+
+      var REFERRER_HOST_MAP = {
+        "youtube.com": "youtube",
+        "youtu.be": "youtube",
+        "instagram.com": "instagram",
+        "tiktok.com": "tiktok",
+        "reddit.com": "reddit",
+        "redd.it": "reddit",
+        "x.com": "x",
+        "twitter.com": "x",
+        "t.co": "x",
+        "discord.com": "discord",
+        "discord.gg": "discord",
+        "github.com": "github",
+        "google.com": "google",
+        "duckduckgo.com": "duckduckgo",
+        "bing.com": "bing",
+        "news.ycombinator.com": "hackernews",
+        "play.google.com": "google_play",
+        "apps.apple.com": "app_store"
+      };
+
+      function sanitizeValue(key, raw) {
+        if (typeof raw !== "string") return null;
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.length > MAX_CAMPAIGN_LEN) return null;
+        if (CODE_PREFIX_RE.test(trimmed) || trimmed.indexOf(":") !== -1 || BASE64_JSON_RE.test(trimmed)) {
+          return null;
+        }
+        var normalized = trimmed.toLowerCase();
+        if (!SLUG_RE.test(normalized)) return null;
+        var table = ALLOWLISTS[key];
+        if (table) {
+          return Object.prototype.hasOwnProperty.call(table, normalized) ? normalized : null;
+        }
+        return normalized;
+      }
+
+      function mapReferrerHost(referrer) {
+        if (typeof referrer !== "string" || !referrer) return null;
+        try {
+          var parsed = new URL(referrer);
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+          var host = parsed.hostname.trim().toLowerCase();
+          if (!host || host === window.location.hostname.toLowerCase()) return null;
+          var domains = Object.keys(REFERRER_HOST_MAP);
+          for (var i = 0; i < domains.length; i++) {
+            var domain = domains[i];
+            if (host === domain || host.slice(-(domain.length + 1)) === "." + domain) {
+              return sanitizeValue("ref", REFERRER_HOST_MAP[domain]);
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function getStorage() {
+        try {
+          return window.sessionStorage || null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function readStored() {
+        var storage = getStorage();
+        if (!storage) return {};
+        try {
+          var raw = storage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          var result = {};
+          for (var i = 0; i < KEYS.length; i++) {
+            var key = KEYS[i];
+            var clean = sanitizeValue(key, parsed[key]);
+            if (clean) {
+              result[key] = clean;
+            }
+          }
+          return result;
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeStored(data) {
+        var storage = getStorage();
+        if (!storage) return;
+        try {
+          storage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      function appendToTallyUrl(rawUrl, attribution) {
+        if (typeof rawUrl !== "string" || !rawUrl) return null;
+        try {
+          var url = new URL(rawUrl, window.location.href);
+          if (url.protocol !== "https:") return null;
+          var host = url.hostname.toLowerCase();
+          if (host !== "tally.so" && host.slice(-9) !== ".tally.so") return null;
+          for (var i = 0; i < KEYS.length; i++) {
+            var k = KEYS[i];
+            if (attribution[k]) {
+              url.searchParams.set(k, attribution[k]);
+            }
+          }
+          return url.toString();
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function applyAttributionToTargets(attribution) {
+        if (!attribution || Object.keys(attribution).length === 0) return;
+
+        var cta = document.getElementById("beta-cta");
+        if (cta && cta.href) {
+          var updatedCta = appendToTallyUrl(cta.href, attribution);
+          if (updatedCta) cta.href = updatedCta;
+        }
+
+        var challengeCta = document.getElementById("challenge-install-cta");
+        if (challengeCta && challengeCta.href) {
+          var updatedChallengeCta = appendToTallyUrl(challengeCta.href, attribution);
+          if (updatedChallengeCta) challengeCta.href = updatedChallengeCta;
+        }
+
+        var embed = document.getElementById("tally-embed");
+        if (embed) {
+          var tallySrc = embed.getAttribute("data-tally-src");
+          if (tallySrc) {
+            var updatedEmbedSrc = appendToTallyUrl(tallySrc, attribution);
+            if (updatedEmbedSrc) embed.setAttribute("data-tally-src", updatedEmbedSrc);
+          }
+          var currentSrc = embed.getAttribute("src");
+          if (currentSrc) {
+            var updatedCurrentSrc = appendToTallyUrl(currentSrc, attribution);
+            if (updatedCurrentSrc) embed.setAttribute("src", updatedCurrentSrc);
+          }
+        }
+      }
+
+      var incoming = {};
+      var hasIncoming = false;
+      try {
+        for (var i = 0; i < KEYS.length; i++) {
+          var key = KEYS[i];
+          var clean = sanitizeValue(key, initialParams.get(key));
+          if (clean) {
+            incoming[key] = clean;
+            hasIncoming = true;
+          }
+        }
+      } catch (_) {}
+
+      var attribution = hasIncoming ? incoming : readStored();
+
+      if (Object.keys(attribution).length === 0 && document.referrer) {
+        var refLabel = mapReferrerHost(document.referrer);
+        if (refLabel) {
+          attribution.ref = refLabel;
+        }
+      }
+
+      if (Object.keys(attribution).length > 0) {
+        writeStored(attribution);
+        applyAttributionToTargets(attribution);
+      }
+
+      /* 3. Client-side ?vs= / #vs= challenge fallback */
+      var MAX_PAYLOAD_BYTES = 32768;
+      var MAX_FIGHTERS = 8;
+      var BASE64_STD_RE = /^[A-Za-z0-9+/=]+$/;
+      var card = document.getElementById("challenge-card");
+      var badge = document.getElementById("challenge-badge");
+      var titleEl = document.getElementById("challenge-title");
+      var subtitleEl = document.getElementById("challenge-subtitle");
+      var metaEl = document.getElementById("challenge-meta");
+      var rosterEl = document.getElementById("challenge-roster");
+      var actionsEl = document.getElementById("challenge-actions");
+      var copyBtn = document.getElementById("copy-vs1-btn");
+      var copyStatus = document.getElementById("copy-vs1-status");
+      var activeVs1Code = "";
+      var utf8Encoder = new TextEncoder();
+
+      function parseHashVs(hashStr) {
+        var raw = (hashStr || "").replace(/^#/, "").trim();
+        if (!raw) return null;
+
+        var parts = raw.split("&");
+        for (var idx = 0; idx < parts.length; idx++) {
+          var part = parts[idx];
+          var eq = part.indexOf("=");
+          if (eq > 0) {
+            var hKey = part.slice(0, eq).toLowerCase();
+            var hVal = part.slice(eq + 1);
+            if (hKey === "vs") {
+              try {
+                return decodeURIComponent(hVal);
+              } catch (_) {
+                return "";
+              }
+            }
+            if (hKey === "code") {
+              try {
+                var decodedCode = decodeURIComponent(hVal);
+                if (decodedCode.indexOf("VS1:") === 0) {
+                  return decodedCode;
+                }
+              } catch (_) {
+                return "";
+              }
+            }
+          }
+        }
+
+        try {
+          var decodedRaw = decodeURIComponent(raw);
+          if (decodedRaw.indexOf("VS1:") === 0) {
+            return decodedRaw;
+          }
+        } catch (_) {
+          return "";
+        }
+        return null;
+      }
+
+      function showInvalidChallenge(message) {
+        activeVs1Code = "";
+        if (!card) return;
+        card.hidden = false;
+        card.classList.add("challenge-error");
+        badge.textContent = "Invalid Challenge Link";
+        titleEl.textContent = "Could not load this challenge";
+        subtitleEl.textContent = message;
+        metaEl.textContent = "";
+        rosterEl.textContent = "";
+        if (actionsEl) actionsEl.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+        if (copyStatus) copyStatus.hidden = true;
+      }
+
+      function decodeBase64UrlToBytes(input) {
+        var cleaned = input.trim();
+        if (cleaned.indexOf("VS1:") === 0) {
+          cleaned = cleaned.slice(4);
+        }
+        if (!cleaned || cleaned.length > MAX_PAYLOAD_BYTES || utf8Encoder.encode(cleaned).length > MAX_PAYLOAD_BYTES) {
+          return null;
+        }
+        var std = cleaned.replace(/-/g, "+").replace(/_/g, "/");
+        if (!BASE64_STD_RE.test(std)) return null;
+        var rem = std.length % 4;
+        if (rem === 1) return null;
+        if (rem > 0) {
+          std += "====".slice(rem);
+        }
+        var binary = atob(std);
+        var bytes = new Uint8Array(binary.length);
+        for (var b = 0; b < binary.length; b++) {
+          bytes[b] = binary.charCodeAt(b);
+        }
+        if (bytes.length === 0 || bytes.length > MAX_PAYLOAD_BYTES) return null;
+        return { bytes: bytes, stdBase64: std };
+      }
+
+      function isFiniteNumber(val) {
+        return typeof val === "number" && Number.isFinite(val);
+      }
+
+      function parseChallenge(raw) {
+        if (typeof raw !== "string") return null;
+        if (raw.length > MAX_PAYLOAD_BYTES || utf8Encoder.encode(raw).length > MAX_PAYLOAD_BYTES) return null;
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.length > MAX_PAYLOAD_BYTES || utf8Encoder.encode(trimmed).length > MAX_PAYLOAD_BYTES) {
+          return null;
+        }
+
+        var decoded = decodeBase64UrlToBytes(trimmed);
+        if (!decoded) return null;
+
+        var jsonText = new TextDecoder("utf-8", { fatal: true }).decode(decoded.bytes);
+        var packet = JSON.parse(jsonText);
+        if (!packet || typeof packet !== "object" || Array.isArray(packet)) return null;
+        if (typeof packet.hostName !== "string" || !packet.hostName.trim() || packet.hostName.length > 64) return null;
+        if (typeof packet.mode !== "string" || !packet.mode.trim() || packet.mode.length > 64) return null;
+        if (typeof packet.layout !== "string" || !packet.layout.trim() || packet.layout.length > 64) return null;
+        if (!Array.isArray(packet.hostFighters) || packet.hostFighters.length === 0 || packet.hostFighters.length > MAX_FIGHTERS) {
+          return null;
+        }
+
+        var fighters = [];
+        for (var fIdx = 0; fIdx < packet.hostFighters.length; fIdx++) {
+          var f = packet.hostFighters[fIdx];
+          if (!f || typeof f !== "object" || Array.isArray(f)) return null;
+          if (typeof f.displayName !== "string" || !f.displayName.trim() || f.displayName.length > 64) return null;
+          if (f.archetypeClass !== undefined && (typeof f.archetypeClass !== "string" || f.archetypeClass.length > 64)) return null;
+          if (!isFiniteNumber(f.maxHP) || f.maxHP <= 0 || f.maxHP > 500) return null;
+          if (f.mass !== undefined && (!isFiniteNumber(f.mass) || f.mass <= 0)) return null;
+          if (f.restitution !== undefined && (!isFiniteNumber(f.restitution) || f.restitution < 0)) return null;
+          if (f.scale !== undefined && (!isFiniteNumber(f.scale) || f.scale < 0.25 || f.scale > 3.0)) return null;
+          if (f.baseSpeed !== undefined && (!isFiniteNumber(f.baseSpeed) || f.baseSpeed < 0)) return null;
+          if (f.damageMultiplier !== undefined && (!isFiniteNumber(f.damageMultiplier) || f.damageMultiplier < 0)) return null;
+
+          var archetype = typeof f.archetypeClass === "string" ? f.archetypeClass : "";
+          var colorHex = typeof f.colorHex === "string" && /^#[0-9a-fA-F]{6}$/.test(f.colorHex) ? f.colorHex : "#00e5ff";
+          var hp = Math.round(f.maxHP);
+          var power = isFiniteNumber(f.powerScore) ? Math.round(f.powerScore) : null;
+          fighters.push({
+            displayName: f.displayName,
+            archetypeClass: archetype,
+            colorHex: colorHex,
+            hp: hp,
+            power: power
+          });
+        }
+
+        return {
+          hostName: packet.hostName,
+          mode: packet.mode,
+          layout: packet.layout,
+          fighters: fighters,
+          vs1Code: "VS1:" + decoded.stdBase64
+        };
+      }
+
+      function renderChallenge(rawVs) {
+        if (rawVs === null) {
+          if (card) card.hidden = true;
+          activeVs1Code = "";
+          return;
+        }
+
+        try {
+          var challenge = parseChallenge(rawVs);
+          if (!challenge) {
+            showInvalidChallenge("This challenge link appears corrupted or oversized. You can still join the Pucks beta below.");
+            return;
+          }
+
+          activeVs1Code = challenge.vs1Code;
+          if (!attribution.src) {
+            var challengeAttribution = Object.assign({}, attribution, { src: "vs_challenge" });
+            applyAttributionToTargets(challengeAttribution);
+          }
+
+          card.hidden = false;
+          card.classList.remove("challenge-error");
+          badge.textContent = "Challenge Invite";
+          titleEl.textContent = challenge.hostName + " challenged you to a Pucks battle!";
+          subtitleEl.textContent = "Install Pucks to accept directly, or copy the VS1: code below to paste inside the Versus tab.";
+
+          metaEl.textContent = "";
+          var modePill = document.createElement("span");
+          modePill.className = "meta-pill";
+          modePill.textContent = "MODE: " + challenge.mode;
+          metaEl.appendChild(modePill);
+
+          var layoutPill = document.createElement("span");
+          layoutPill.className = "meta-pill";
+          layoutPill.textContent = "ARENA: " + challenge.layout;
+          metaEl.appendChild(layoutPill);
+
+          rosterEl.textContent = "";
+          for (var j = 0; j < challenge.fighters.length; j++) {
+            var fighter = challenge.fighters[j];
+            var li = document.createElement("li");
+            li.className = "fighter-item";
+
+            var dot = document.createElement("span");
+            dot.className = "fighter-dot";
+            dot.style.backgroundColor = fighter.colorHex;
+            li.appendChild(dot);
+
+            var info = document.createElement("div");
+            info.className = "fighter-info";
+
+            var nameSpan = document.createElement("span");
+            nameSpan.className = "fighter-name";
+            nameSpan.textContent = fighter.displayName;
+            info.appendChild(nameSpan);
+
+            var fParts = [];
+            if (fighter.archetypeClass) fParts.push(fighter.archetypeClass);
+            if (fighter.hp !== null) fParts.push("HP " + fighter.hp);
+            if (fighter.power !== null) fParts.push("PWR " + fighter.power);
+            if (fParts.length > 0) {
+              var subSpan = document.createElement("span");
+              subSpan.className = "fighter-sub";
+              subSpan.textContent = fParts.join(" · ");
+              info.appendChild(subSpan);
+            }
+
+            li.appendChild(info);
+            rosterEl.appendChild(li);
+          }
+
+          if (actionsEl) actionsEl.hidden = false;
+          if (copyBtn) copyBtn.hidden = false;
+          if (copyStatus) copyStatus.hidden = true;
+        } catch (_) {
+          showInvalidChallenge("This challenge link could not be decoded safely. You can still join the Pucks beta below.");
+        }
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          if (!activeVs1Code) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(activeVs1Code).then(function () {
+              copyStatus.textContent = "Copied VS1: code! Paste it in the Versus tab in Pucks.";
+              copyStatus.hidden = false;
+            }).catch(function () {
+              copyStatus.textContent = "Could not access clipboard automatically.";
+              copyStatus.hidden = false;
+            });
+          } else {
+            copyStatus.textContent = "Clipboard API unavailable in this browser.";
+            copyStatus.hidden = false;
+          }
+        });
+      }
+
+      var initialHashVs = parseHashVs(window.location.hash);
+      renderChallenge(initialHashVs !== null ? initialHashVs : initialQueryVs);
+
+      window.addEventListener("hashchange", function () {
+        renderChallenge(parseHashVs(window.location.hash));
+      });
+
+      /* 4. 4-Arena 9:16 Gameplay Showcase & Reduced Motion */
+      var ARENAS = {
+        "cyber-grid": {
+          label: "Cyber Grid",
+          alt: "Pucks Arena 9:16 gameplay preview showing neon pucks colliding in the Cyber Grid arena"
+        },
+        "pinball-bumpers": {
+          label: "Pinball Bumpers",
+          alt: "Pucks Arena 9:16 gameplay preview showing pucks ricocheting off bumpers in Pinball Bumpers"
+        },
+        "saw-pit": {
+          label: "Saw Pit",
+          alt: "Pucks Arena 9:16 gameplay preview showing pucks dodging spinning hazards in Saw Pit"
+        },
+        "magma-vents": {
+          label: "Magma Vents",
+          alt: "Pucks Arena 9:16 gameplay preview showing pucks battling over lava hazards in Magma Vents"
+        }
+      };
+
+      var heroMedia = document.getElementById("hero-media");
+      var video = document.getElementById("gameplay-video");
+      var posterImg = document.getElementById("gameplay-poster");
+      var sourceWebm = document.getElementById("gameplay-source-webm");
+      var sourceMp4 = document.getElementById("gameplay-source-mp4");
+      var previewCaption = document.getElementById("preview-caption");
+      var videoToggle = document.getElementById("video-toggle");
+      var arenaTabs = document.querySelectorAll(".arena-tab");
+      var userPaused = false;
+      var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+      function syncPlayback() {
+        var reduced = !!(motionQuery && motionQuery.matches);
+        if (heroMedia) {
+          heroMedia.classList.toggle("is-reduced-motion", reduced);
+        }
+        if (videoToggle) {
+          videoToggle.hidden = reduced;
+        }
+        if (!video) return;
+        if (reduced || userPaused) {
+          video.pause();
+          if (videoToggle) {
+            videoToggle.textContent = "Play";
+            videoToggle.setAttribute("aria-pressed", "true");
+          }
+        } else {
+          video.muted = true;
+          var playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {});
+          }
+          if (videoToggle) {
+            videoToggle.textContent = "Pause";
+            videoToggle.setAttribute("aria-pressed", "false");
+          }
+        }
+      }
+
+      function selectArena(arenaKey) {
+        var meta = ARENAS[arenaKey];
+        if (!meta) return;
+        for (var t = 0; t < arenaTabs.length; t++) {
+          var isSelected = arenaTabs[t].getAttribute("data-arena") === arenaKey;
+          arenaTabs[t].setAttribute("aria-selected", isSelected ? "true" : "false");
+        }
+        var posterPath = "./assets/clips/" + arenaKey + "-poster.png";
+        if (posterImg) {
+          posterImg.src = posterPath;
+          posterImg.alt = meta.alt;
+        }
+        if (video) {
+          video.poster = posterPath;
+          if (sourceWebm) sourceWebm.src = "./assets/clips/" + arenaKey + ".webm";
+          if (sourceMp4) sourceMp4.src = "./assets/clips/" + arenaKey + ".mp4";
+          video.load();
+        }
+        if (previewCaption) {
+          previewCaption.textContent = meta.label + " · 9:16 Physics Replay";
+        }
+        syncPlayback();
+      }
+
+      for (var tabIdx = 0; tabIdx < arenaTabs.length; tabIdx++) {
+        arenaTabs[tabIdx].addEventListener("click", function () {
+          selectArena(this.getAttribute("data-arena"));
+        });
+      }
+
+      if (videoToggle) {
+        videoToggle.addEventListener("click", function () {
+          userPaused = !userPaused;
+          syncPlayback();
+        });
+      }
+
+      if (motionQuery && typeof motionQuery.addEventListener === "function") {
+        motionQuery.addEventListener("change", syncPlayback);
+      }
+      syncPlayback();
+
+      /* 5. Inline Tally Waitlist Embed with Fallback */
+      var waitlistCard = document.getElementById("waitlist-card");
+      var fallbackNote = document.getElementById("tally-fallback-note");
+      var tallyEmbed = document.getElementById("tally-embed");
+      var activateFallback = function () {
+        if (tallyEmbed && tallyEmbed.dataset.tallySrc && !tallyEmbed.src) {
+          tallyEmbed.src = tallyEmbed.dataset.tallySrc;
+        }
+        if (waitlistCard) {
+          waitlistCard.classList.add("is-fallback");
+        }
+        if (fallbackNote) {
+          fallbackNote.hidden = false;
+        }
+      };
+
+      var loadEmbeds = function () {
+        if (typeof window.Tally !== "undefined" && typeof window.Tally.loadEmbeds === "function") {
+          window.Tally.loadEmbeds();
+        } else {
+          activateFallback();
+        }
+      };
+
+      if (typeof window.Tally !== "undefined") {
+        loadEmbeds();
+      } else {
+        var script = document.createElement("script");
+        script.src = "https://tally.so/widgets/embed.js";
+        script.async = true;
+        script.onload = loadEmbeds;
+        script.onerror = activateFallback;
+        document.body.appendChild(script);
       }
     })();
   </script>

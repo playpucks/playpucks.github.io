@@ -4,37 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy Policy — Pucks</title>
+  <meta name="description" content="Privacy Policy for Pucks Arena on iOS, Android, macOS, and playpucks.github.io." />
+  <link rel="stylesheet" href="./styles.css" />
   <style>
-    :root {
-      --bg: #070a12;
-      --surface: #0f1624;
-      --border: rgba(0, 229, 255, 0.2);
-      --accent: #00e5ff;
-      --text: #eef4ff;
-      --muted: #a6b7d1;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f6f8fc;
-        --surface: #ffffff;
-        --border: rgba(15, 23, 42, 0.14);
-        --accent: #0066cc;
-        --text: #0f172a;
-        --muted: #475569;
-      }
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 32px 20px 56px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 32px 20px 0;
       line-height: 1.65;
     }
-    main {
+    .wrap {
       max-width: 720px;
       margin: 0 auto;
+    }
+    .site-header {
+      margin-bottom: 16px;
+    }
+    main.wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -49,23 +33,30 @@
       font-size: 0.9rem;
       color: var(--muted);
     }
-    .back {
-      display: inline-block;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      text-decoration: none;
+    .meta .sep {
+      margin: 0 0.45em;
     }
   </style>
 </head>
 <body>
-  <main>
-    <a class="back" href="./index.html">&larr; Back to Pucks</a>
-    <h1>Privacy Policy</h1>
-    <p class="meta"><strong>App:</strong> Pucks &nbsp;&middot;&nbsp; <strong>Effective Date:</strong> December 2026 &nbsp;&middot;&nbsp; <strong>Contact:</strong> <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></p>
+  <header class="wrap site-header">
+    <nav aria-label="Site navigation">
+      <ul class="nav-list">
+        <li><a class="back" href="./index.html"><span aria-hidden="true">&larr;</span> Back to Pucks</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <h2>1. No Accounts &amp; Local Storage</h2>
+  <main class="wrap">
+    <h1>Privacy Policy</h1>
+    <p class="meta"><strong>App:</strong> Pucks<span class="sep" aria-hidden="true">&middot;</span><strong>Effective Date:</strong> December 2026<span class="sep" aria-hidden="true">&middot;</span><strong>Contact:</strong> <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></p>
+
+    <h2>1. No Accounts, Local Storage &amp; Optional Waitlist</h2>
     <p>
       Pucks does not require registration or user accounts. Your custom prompts, armory fighters, match history, trophies, and settings are stored locally on your device.
+    </p>
+    <p>
+      Joining the early-access beta waitlist on <code>playpucks.github.io</code> is completely optional. Waitlist submissions (such as your email address, selected platform, and allowlisted referral attribution parameters) are collected and processed via <strong>Tally</strong> (<a href="https://tally.so/help/privacy-policy" rel="noopener noreferrer">Tally Privacy Policy</a>) solely to notify you about beta availability.
     </p>
 
     <h2>2. Advertising &amp; Consent (iOS &amp; Android)</h2>
@@ -74,7 +65,7 @@
     </p>
     <ul>
       <li><strong>Consent &amp; Tracking:</strong> Where required by law, Pucks presents Google's User Messaging Platform (UMP) consent dialog before requesting ads. On iOS, Pucks also respects Apple's App Tracking Transparency (ATT) prompt. On Android, AdMob may use the Android Advertising ID (<code>AD_ID</code>) subject to your consent and device privacy settings.</li>
-      <li><strong>Google Privacy Information:</strong> You can review how Google uses data in partner apps at <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">https://policies.google.com/technologies/ads</a>.</li>
+      <li><strong>Google Privacy Information:</strong> You can review how Google uses data in partner apps at <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">Google Advertising Privacy &amp; Terms</a>.</li>
       <li><strong>Managing Choices:</strong> Where regional privacy laws apply, you can revisit and update your consent choices at any time via <strong>Ad Privacy Settings</strong> inside the in-app Career &amp; Settings screen.</li>
     </ul>
 
@@ -85,18 +76,36 @@
 
     <h2>4. Local Wi-Fi LAN Play &amp; Share Codes</h2>
     <p>
-      Optional LAN Party multiplayer uses local network discovery (<code>_pucks._tcp</code> / Bonjour / NSD) to connect devices on the same local Wi-Fi network. <code>VS1:</code> share codes encode fighter configurations directly into the text string. No developer-hosted multiplayer servers are used.
+      Optional LAN Party multiplayer uses local network discovery (<code>_pucks._tcp</code> / Bonjour / NSD) to connect devices on the same local Wi-Fi network. <code>VS1:</code>, <code>EC1:</code>, and <code>EC2:</code> share codes encode fighter configurations directly into the text string or URL fragment and are decoded locally on your device. No developer-hosted multiplayer servers are used.
     </p>
 
-    <h2>5. Children's Privacy</h2>
+    <h2>5. Referral &amp; Anonymous Install Attribution</h2>
+    <ul>
+      <li><strong>Landing Page Referral Forwarding:</strong> Our landing page (<code>playpucks.github.io</code>) does not load third-party web analytics scripts or set browser cookies. Allowlisted referral campaign labels (such as <code>src</code>, <code>utm_*</code>, and <code>ref</code>) are temporarily stored in your browser's <code>sessionStorage</code> during your visit so they are preserved if you view this policy before joining the optional waitlist.</li>
+      <li><strong>Android Install Referrer:</strong> On first launch, the Android app queries Google Play's <code>InstallReferrerClient</code> API once in the background to read anonymous organic campaign tags (such as <code>utm_source</code> and <code>utm_campaign</code>). Completion is cached locally on your device, and no device IDs, advertising IDs, email addresses, or user accounts are collected for install attribution.</li>
+    </ul>
+
+    <h2>6. Children's Privacy</h2>
     <p>
       Pucks is not directed to children under 13 (or the applicable digital consent age in your jurisdiction), and we do not knowingly collect personal information from children.
     </p>
 
-    <h2>6. Contact</h2>
+    <h2>7. Contact</h2>
     <p>
-      Questions about this policy can be sent to <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a>.
+      Questions about this policy can be sent to <a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a>. For troubleshooting and bug reports, visit our <a href="./support.html">Support &amp; FAQ</a>.
     </p>
   </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-inner">
+      <span>&copy; 2026 Pucks</span>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="./support.html">Support &amp; FAQ</a><span class="sep" aria-hidden="true">&middot;</span></li>
+          <li><a href="mailto:playpucks@gmail.com">playpucks@gmail.com</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>
